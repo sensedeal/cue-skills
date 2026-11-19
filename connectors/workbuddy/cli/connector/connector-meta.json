@@ -7,7 +7,7 @@
   "description_en": "Run Cue's multi-agent deep research from natural language. One prompt launches industry, company, person, policy or compliance research: tasks are decomposed automatically, sources are cross-checked, and a cited Markdown report is returned — saveable to disk and continuable in the same conversation.",
   "source": "cue-research",
   "type": "cli",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "minWorkbuddyVersion": "5.0.0",
   "examples_zh": [
     "用 Cue 深度调研比亚迪 DM-i 与长城 Hi4 的混动技术路线差异",
