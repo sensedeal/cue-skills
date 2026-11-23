@@ -149,6 +149,16 @@ else {
       checkLangMap(db.displayDescription, 'extensions["com.doubao"].displayDescription', 1024, false);
       if (db.icon !== undefined) checkIcon(db.icon, ROOT, 'extensions["com.doubao"].icon');
       if (db.chatIcon !== undefined) checkIcon(db.chatIcon, ROOT, 'extensions["com.doubao"].chatIcon');
+      if (!isNonEmpty(db.privacyPolicyUrl)) {
+        err('extensions["com.doubao"].privacyPolicyUrl: required; Doubao rejects review without an HTTPS privacy policy link');
+      } else {
+        try {
+          const u = new URL(db.privacyPolicyUrl);
+          if (u.protocol !== 'https:') err('extensions["com.doubao"].privacyPolicyUrl: must be an HTTPS address');
+        } catch (e) {
+          err(`extensions["com.doubao"].privacyPolicyUrl: invalid URL (${e.message})`);
+        }
+      }
       var displayServers = db.mcpServers; // reused below
     }
   }

@@ -38,17 +38,27 @@ omni-parser/
 3. 服务键 `cue-parser` 必须与 `plugin.json` 的
    `extensions["com.doubao"].mcpServers` 下的键**逐一对应**，每个都要有
    `displayName` / `displayDescription`（`{zh, en}` 语言对象）。
-4. **鉴权是标准 MCP OAuth，包内零凭据。** 不要放任何 Token / API Key / `Authorization` 头，
+4. **提审必须有隐私政策链接。** `extensions["com.doubao"].privacyPolicyUrl` 当前为
+   `https://cuecue.cn/a/privacy-policy`（Cue 产品用户隐私政策），必须是 HTTPS；删除它会导致
+   平台报「无法提交审核：包内缺少隐私政策链接」。`scripts/validate.mjs` 会拦截缺失。
+5. **鉴权是标准 MCP OAuth，包内零凭据。** 不要放任何 Token / API Key / `Authorization` 头，
    不要创建 `com.doubao/auth/`（那是静态凭据用的）。凭据由豆包客户端托管。
-   - 授权服务器 `https://cuecue.cn/a` 的 DCR 对 `redirect_uris` 有形态白名单：
-     **只接受 loopback 的 `/oauth/callback` 路径**（`http://127.0.0.1:<port>/oauth/callback`
-     或 `localhost`）。`/callback` 会被 `invalid_redirect_uri` 拒绝。
-5. `SKILL.md` 必须位于 `skills/<name>/SKILL.md`（`skills/` 的直接子目录），
+   - 授权服务器 `https://cuecue.cn/a` 的 DCR（`/api/oauth/register`）对 `redirect_uris` 有形态白名单：
+     loopback HTTP 任意路径 + 已登记的平台回调域名，其余一律
+     `400 invalid_redirect_uri：redirect_uri 不在允许的白名单形态内`。
+   - 豆包平台发布「连接器授权配置」时以 `client_name="Doubao Connector"` 走 DCR，回调为
+     `https://api.doubao-dev.com/api/oauth/v1/callback/<scope>/<动态 cb_ah_…>`。
+     **2026-11-23 已在服务端白名单补上 `https://api.doubao-dev.com/api/oauth/v1/callback/*/*`
+     并重启 `cubechat/cubeauth-backend`，实测 201**，平台发布不再被拒。
+   - 若日后平台再次报「连接器授权配置发布失败」，先看 `cubeauth-backend` 日志里的
+     `[OAUTH] DCR redirect_uri 白名单拒绝 - rejected=…` —— 它直接打出被拒的真实回调，按形态补白名单即可，
+     不要靠猜域名。白名单真源是生产 ConfigMap，不是仓库里的 `config.yaml`。
+6. `SKILL.md` 必须位于 `skills/<name>/SKILL.md`（`skills/` 的直接子目录），
    frontmatter 的 `name` 与目录名一致，且必须带 `metadata.display_name` /
    `metadata.display_description`。正文沿用现有三工具与错误恢复约定。
-6. 图标必须 512×512 PNG/JPG、≤500 KiB；所有包内资源路径以 `./` 开头。
-7. ZIP 限额：整包 ≤16 MB、条目 ≤1024、单文件解压 ≤2 MB、Skill ≤10、MCP 服务 ≤10。
-8. `scripts/`、`README.md`、`LOCAL-INSTALL.md`、`AGENTS.md`、`dist/` **不进插件 ZIP**。
+7. 图标必须 512×512 PNG/JPG、≤500 KiB；所有包内资源路径以 `./` 开头。
+8. ZIP 限额：整包 ≤16 MB、条目 ≤1024、单文件解压 ≤2 MB、Skill ≤10、MCP 服务 ≤10。
+9. `scripts/`、`README.md`、`LOCAL-INSTALL.md`、`AGENTS.md`、`dist/` **不进插件 ZIP**。
    以 `scripts/package-files.mjs` 的 `INCLUDE` 为准。
 
 ## 常用命令

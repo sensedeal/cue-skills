@@ -36,16 +36,20 @@ omni-parser/
 | `description_zh` | `plugin.json.description` |
 | `name_zh` / `description_zh` | `extensions["com.doubao"].displayName` / `displayDescription`（`{zh, en}` 语言对象） |
 | `icon.png` | `com.doubao/assets/plugin-icon.png`，由 `icon` / `chatIcon` 引用 |
+| 隐私政策 | `extensions["com.doubao"].privacyPolicyUrl`，指向 Cue 产品用户隐私政策 |
 | `name_en` / `examples_zh` / `examples_en` / `type` | 删除。示例提示词在控制台提审材料中单独填写 |
 | `mcp.json.type: streamableHttp` | **`streamable-http`**（带连字符，写错会直接静态校验失败） |
 
-### 按现行豆包规范补齐的两处（飞书迁移文档未写到）
+### 按现行豆包规范补齐的三处（飞书迁移文档未写到）
 
 1. **MCP 服务展示配置是必填的**：`extensions["com.doubao"].mcpServers.<服务键>` 中的
    `displayName` / `displayDescription` 必填，且服务键必须与 `mcp.json` 逐一对应，缺一个或多一个都不通过。
 2. **Skill frontmatter 必须带 `metadata`**：`display_name`（≤128）与 `display_description`（≤1024）
    为发布必填；`name` 必须与 `skills/` 直接子目录名一致。图标需 512×512 PNG/JPG、单张 ≤500 KiB，
    且资源路径以 `./` 开头。
+3. **隐私政策链接是提审必填**：`extensions["com.doubao"].privacyPolicyUrl` 必须是 HTTPS 链接，
+   缺失时平台报「无法提交审核：包内缺少隐私政策链接」。本包填
+   `https://cuecue.cn/a/privacy-policy`（Cue 产品用户隐私政策，北京感易智能科技有限公司）。
 
 Skill 目录从 `cube-tools` 改名为 `cue-omni-parser`：豆包要求 Skill 名称在**全平台范围**唯一，
 `cube-tools` 过于通用容易撞名；frontmatter 的 `name` 已同步改为与目录名一致。飞书文档里建议的
@@ -173,10 +177,30 @@ parse, get_parse_status, cancel_parse, get_billing_details, get_balance
 `SKILL.md` 与 WorkBuddy 参考连接器保持一致，只把前三个作为工作流工具；
 `get_billing_details` / `get_balance` 是服务端额外的计费与额度查询工具，不纳入本插件的工作流。
 
-> ⚠️ 授权服务器的 DCR 对 `redirect_uris` 有形态白名单：**只接受 loopback 的
-> `/oauth/callback` 路径**（`http://127.0.0.1:<port>/oauth/callback` 或 `localhost`）。
-> 常见的 `/callback` 会被 `invalid_redirect_uri` 拒绝。`oauth-probe.mjs` 里的
-> `CALLBACK_PATH` 已按此设置，改动时不要改回去。
+> ⚠️ 授权服务器的 DCR 对 `redirect_uris` 有形态白名单：loopback HTTP 任意路径
+> （`http://127.0.0.1:<port>/…` / `http://localhost:<port>/…`）加上已登记的平台回调域名，
+> 其余一律 `400 invalid_redirect_uri：redirect_uri 不在允许的白名单形态内`。
+> `oauth-probe.mjs` 保持 `/oauth/callback`，因为它是客户端兼容性最好的一档，不需要改。
+
+### 已修复：平台报「连接器授权配置发布失败」
+
+**现象**（2026-11-23）：ZIP 上传与静态校验通过、版本进入「草稿」，但发布版本时报
+「连接器授权配置发布失败，请稍后重试；若仍失败，请提供请求 LogID 联系平台支持」。
+
+**根因**：豆包要求插件连接器走 OAuth DCR 自动发现。平台发布「连接器授权配置」时以
+`client_name="Doubao Connector"` 到 `https://cuecue.cn/a/api/oauth/register` 注册，回调为
+`https://api.doubao-dev.com/api/oauth/v1/callback/personal/<动态 cb_ah_…>`，被服务端
+`redirect_uri` 白名单以 `invalid_redirect_uri` 拒绝，平台即报发布失败。**问题不在插件包内**
+（MCP 401/PRM、AS metadata、PKCE、包内配置均实测正常）。
+
+**修复**（服务端，已上线）：在生产 ConfigMap `cubechat/cubeauth` 的
+`oauth.redirect_uri_whitelist` 增加
+`https://api.doubao-dev.com/api/oauth/v1/callback/*/*`，重启 `cubeauth-backend`。
+修复后该形态 DCR 返回 201，越界形态（缺动态段、`.evil.com` 伪装域）仍为 400。
+
+**日后同类报错的排查入口**：先看 `cubeauth-backend` 日志的
+`[OAUTH] DCR redirect_uri 白名单拒绝 - rejected=…`，它会直接打出被拒的真实回调值，
+按形态补白名单即可；白名单真源是生产 ConfigMap，不是仓库里的 `config.yaml`。
 
 > 对比 WorkBuddy：WorkBuddy 的调试是**文件级**的 —— 用户级 `~/.workbuddy/mcp.json` /
 > 项目级 `<项目>/.workbuddy/mcp.json` 直接编辑即生效，连接器页有「自定义连接器」与状态灯。
@@ -203,6 +227,7 @@ parse, get_parse_status, cancel_parse, get_billing_details, get_balance
 
 - [ ] 已通过豆包 ISV 企业资质认证（成立满 1 年、B 端商业化 6 个月以上且客户 >50 家、团队 ≥3 人、企业租户认证，约 3 个工作日）
 - [ ] `plugin.json.version` 与控制台提交的版本号一致
+- [ ] `extensions["com.doubao"].privacyPolicyUrl` 已填 HTTPS 隐私政策链接（`node scripts/validate.mjs` 会拦截缺失）
 - [ ] 控制台补充分类、评测报告（**飞书云文档链接，需给审核人员开阅读权限**）与 5–10 条示例提示词
 - [ ] 先用豆包「自定义连接器」直接填 `https://mcp.cuecue.cn/api/omni-reader/mcp/`，验证工具调用与 OAuth 跳转（零改动，能提前暴露协议层问题）
 - [ ] 上传 ZIP 后检查静态校验结果，再由平台运营在测试商店验收、统一发版（开发者无需自行发布）
