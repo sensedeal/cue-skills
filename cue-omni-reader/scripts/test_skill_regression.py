@@ -1850,7 +1850,7 @@ class TestRepositoryIntegration(unittest.TestCase):
 
     def test_ci_matrix_runs_the_new_skill_on_both_python_versions(self) -> None:
         self.assertIn(
-            "skill: [cue-buddy, cue-research, cue-omni-reader, cue-data-mcp]",
+            "skill: [cue-buddy, cue-research, cue-omni-reader, cue-data-mcp, cue-cli]",
             self.workflow,
         )
         self.assertIn('python-version: ["3.12", "3.13"]', self.workflow)
