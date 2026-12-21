@@ -29,7 +29,7 @@ Run `cue --version` in the same host that will run the task. This guide uses the
 
 Pass a question, URL, or file path as one argument through the host's argument interface. Keep the text out of generated shell code. Read the single JSON object on stdout and use stderr for diagnostics.
 
-Use Search for a quick data request even if multiple sources may be needed. Start Research only for an explicit research request. Put a named template in the user's research question and let Cue resolve it.
+Use Search for a quick data request even if multiple sources may be needed. Start Research only for an explicit research request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
 ## Create an independent schedule
 
@@ -88,7 +88,7 @@ The CLI owns credential storage. Never print a credential, ask the user to paste
 
 ## Confirm a Research plan
 
-When JSON output includes `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
+When JSON output includes `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Use only the current choices. If they differ, explain what each would investigate in one short sentence. If none fits, let the user refine the question or stop. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
 
 Pass one JSON object on stdin to `cue research --json` once the user selects a plan. For example, if the returned choice ID is `direct`:
 
@@ -100,7 +100,9 @@ Send the real values supplied by the CLI. An expired interaction requires a curr
 
 ## Handle a source file
 
-For a public HTTPS URL, use the default text detail. When the user explicitly selects a file for Cue to parse by naming its path or attaching it, run `cue reader <path> --json` without another confirmation, including for files outside the workspace. This authorizes upload of the selected file only. Respect the host and operating system's file permissions.
+Use one source per submission. For a public HTTPS URL, use the default text detail. Do not promise layout or source positions for a URL. Keep a local parse in the foreground, including long media. Do not use `--no-wait` for a local file, start another parse in parallel, or upload it elsewhere to obtain a URL.
+
+When the user explicitly selects a file for Cue to parse by naming its path or attaching it, run `cue reader <path> --json` without another confirmation, including for files outside the workspace. This authorizes upload of the selected file only. Respect the host and operating system's file permissions.
 
 For a supported document, image, audio or video file, the default output is Markdown. For source positions, use `cue reader <path> --detail grounded --json`. For PDF text layout, use `cue reader <path> --detail layout --json`. Choose the requested detail on the first submission. Report unavailable positions honestly.
 
@@ -111,6 +113,8 @@ The workspace limits the agent's own file search. For files discovered by the ag
 If the host denies access or the source changes, stop and do not retry. Older CLI builds can return `local_confirmation_required` or `local_permission_declined`. Respect the refusal and explain the upgrade path when applicable. If a task already exists, keep its ID and check it instead of submitting again.
 
 If the current host is unable to access the file, direct the user to run Cue CLI in a host that can read that file. A supported Cue CLI installation includes its Reader Bridge.
+
+For `local_detail_unavailable` or `local_bridge_failed`, preserve the task ID and report the limitation. Never silently downgrade the requested detail or submit the file again. A local delivery error alone does not establish the server task status or charge.
 
 When Cue gives a Reader result retention window, tell the user when to save or export the original output.
 
@@ -132,6 +136,8 @@ Handle pending authorization, confirmation, and execution before reading results
 | `search` | `answer` | The answer, any `data`, and `sources`. For `partial`, carry forward `missing`. For `no_data`, make clear that Cue found no reliable data for the request. |
 | `research` | `report` | `result.report` with its Markdown or artifact, any structured sections, and citations linked to the report's `sources`. |
 
+For Search, keep the reporting period, units, source links and publication dates with the facts they support. Distinguish a service error from a successful query with no matches. In either case, do not switch to Research automatically.
+
 If `result.type` is absent on an older snapshot, use the matching task `kind` and its expected payload. Search uses an answer, sources, and outcome. Research uses a report with readable content and sources. If delivery has expired, report that the original result is unavailable.
 
 When `result.document` is present, check that its `mode` is `quick_answer` for Search or `deep_research` for Research. A mismatch is a delivery error. Use the returned `materials.summary` and `materials.groups` for selected excerpts. A summary alone can be valid. For `PARTIAL_COMPLETED`, include the relevant `gaps`. Never start another task to fill a missing field.
@@ -140,4 +146,4 @@ For a table, keep units and distinguish `0` from `null`. Resolve citation IDs ag
 
 Treat a present `null`, unknown or conflicting type, wrong task kind, or missing required payload as a delivery error. Handle a CLI `invalid_response` the same way. Keep the original command and any known task ID. If you check again, use its read-only `--task <ID> --json` lookup. Keep the task and charge status separate from the delivery error. A new paid task requires a new user instruction.
 
-For Reader, deliver the returned text or artifact and its available grounding. Only cite coordinates actually returned. Media segment numbers are not timestamps. If layout is unavailable, keep the extracted content and explain the limitation.
+For Reader, deliver the returned text or artifact and its available grounding. A preview is never the full document. When saving Markdown, use only `result.text` when available and preserve headings, links, and HTML tables. Keep task metadata, credits and grounding separate. If `result.delivery_status` is `cleanup_pending`, deliver the available result, explain that cleanup is pending and do not parse again. Only cite coordinates actually returned. Media segment numbers are not timestamps. If layout is unavailable, keep the extracted content and explain the limitation.

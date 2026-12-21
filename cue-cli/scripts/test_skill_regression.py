@@ -63,6 +63,25 @@ class TestDeviceAuthorization(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, guide)
 
+    def test_reader_delivers_the_original_body_once(self):
+        instructions = SKILL.read_text(encoding="utf-8")
+        for marker in (
+            "one source per submission", "foreground", "local_detail_unavailable",
+            "local_bridge_failed", "cleanup_pending", "result.text", "HTML tables",
+            "preview", "do not parse again",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, instructions)
+
+    def test_search_evidence_and_live_research_choices(self):
+        instructions = SKILL.read_text(encoding="utf-8")
+        for marker in (
+            "reporting period", "service error", "current choices", "template ID",
+            "create or edit a template", "do not switch to Research",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, instructions)
+
     def test_file_permission_is_separate_and_cannot_be_bypassed(self):
         section = SKILL.read_text(encoding="utf-8").partition("## Handle a source file\n")[2]
         section = section.partition("\n## ")[0]
