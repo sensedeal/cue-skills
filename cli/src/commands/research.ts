@@ -50,8 +50,7 @@ export async function research(query: string, opts: ResearchOptions = {}): Promi
   if (!cfg.apiKey) {
     console.error(
       `\n[cue] 缺少 API key。\n` +
-        `  → 执行 cue auth login（或到 ${API_KEY_PAGE} 创建 key 后 cue auth login --api-key sk-...）\n` +
-        `  → 也可 export CUE_API_KEY=sk-...\n`,
+        `  → 执行 cue auth login。也可到 ${API_KEY_PAGE} 管理 Key，在宿主安全配置中设置 CUE_API_KEY。\n`,
     );
     return EXIT.NO_CREDENTIALS;
   }
@@ -119,7 +118,7 @@ export async function research(query: string, opts: ResearchOptions = {}): Promi
     console.error(
       `\n[cue] 未捕获到报告正文 (conversation_id=${conversationId})\n` +
         `  kind=${diag.kind} lastAgent=${diag.lastAgent ?? '-'} messageEvents=${diag.messageEvents}\n` +
-        `  → 可用 cue research "<追问>" --conversation-id ${conversationId} 续跑，或提高 --timeout。\n`,
+        `  → 请先核对原会话，不要重新提交。追问会发起新一轮调研，可能再次扣费。\n`,
     );
     return EXIT.ERROR;
   }

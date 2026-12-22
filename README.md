@@ -18,12 +18,14 @@ Choose your host. Omit `-g` for the current project. Installing the Skill does n
 
 ## Examples
 
+These commands may consume credits. Check `cue --help` and the connected tool list first. Older versions support fewer options.
+
 | Intent | CLI | Unified MCP |
 | --- | --- | --- |
-| Let Cue choose how to answer | `cue "question"` | `cue_ask` |
-| Look up a buyback announcement with sources | `cue search "question"` | `cue_search` |
-| Research profitability over three years | `cue research "question"` | `cue_research` |
-| Parse a public web page | `cue reader <URL>` | `cue_reader` |
+| Let Cue choose how to answer | `cue "What changed in the latest earnings report from BYD?"` | `cue_ask` |
+| Look up a buyback announcement with sources | `cue search "Find the latest Tencent share buyback amount and cite the filing."` | `cue_search` |
+| Research profitability over three years | `cue research "Compare profitability at BYD and CATL over the past three years."` | `cue_research` |
+| Parse a public web page | `cue reader "https://www.iana.org/help/example-domains"` | `cue_reader` |
 | Resume original work | The Skill retains the task ID | `cue_task` |
 
 Use `cue reader "<path>"` for local files. Never pass a local path to a remote URL tool. Automatic questions may start research. The agent checks spending permission before submission and respects prior approval. Research starts directly by default. Use `--clarify` only when requested. Manage recurring reports on the Cue website or with an external agent. Run one task per trigger and read its actual charge.

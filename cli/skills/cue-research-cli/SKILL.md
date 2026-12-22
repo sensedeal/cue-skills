@@ -18,11 +18,13 @@ version: "1.1.0"
 
 ## 一、何时使用 / 何时不用
 
+每次提交前由 Agent 核实本次积分授权，已明确授权不重复询问。
+
 **应使用**：需要多源检索 + 交叉验证 + 出报告的开放性问题，例如行业研究、公司/竞品调研、政策与监管跟踪、人物背景核查、合规风险体检、投前/贷前尽调。
 
 **不应使用**：
 - 单条事实查询（某股票现价、今天天气）—— 直接用行情/搜索工具，不要为它跑一次深度研究；
-- 纯本地文件处理（解析 PDF、改写文档）—— Cue 不做这个（`cue` 没有文档解析命令）；
+- 纯本地文件处理（解析 PDF、改写文档）—— 旧连接器不提供解析，统一 CLI 2.x 可用 `cue reader`；
 - 需要秒级返回的交互 —— 一次研究通常数分钟。
 
 ## 二、前置条件
@@ -74,7 +76,7 @@ cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/
 
 **要结构化结果**（需同时拿到来源与时间线）：加 `--json`。
 
-**续接追问**：用上次输出的 `conversation_id` 加 `--conversation-id`，在原研究上下文里追问（如「再补一节供应商集中度」）。
+**新追问**会提交新的付费请求，不能用于恢复断线或查询原结果。用上次输出的 `conversation_id` 加 `--conversation-id`，在原研究上下文里追问（如「再补一节供应商集中度」）。
 
 **用搭子模板**：先 `cue playbook list` 找到 `template_id`，再 `--template-id` 传入。
 
@@ -92,10 +94,10 @@ cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/
 | 2 | 缺少/失效凭证（含 401、403） | 重新连接；`cue auth login` |
 | 3 | 入参错误（如纯数字 template_id） | 改参数后重试 |
 | 4 | 网络不可达 | 检查网络/代理/`--base-url` |
-| 5 | 超时 | 加大 `--timeout`，或用 `--conversation-id` 续跑 |
+| 5 | 超时 | 保存会话线索，先核对原会话，不要重新提交 |
 | 1 | 其他错误 | 读 stderr 原文 |
 
-「未捕获到报告正文」时 stderr 会给出 `kind=...`（`no_agent_events` / `stream_cut_before_reporter` / `reporter_started_no_text`）与 `conversation_id`，据此续跑或调超时，不要凭空补写内容。
+「未捕获到报告正文」时 stderr 会给出 `kind=...`（`no_agent_events` / `stream_cut_before_reporter` / `reporter_started_no_text`）与 `conversation_id`，保留这些信息，先查看原会话。未拿到正文不能据此判断任务失败或未扣费，不要重发。
 
 ## 八、纪律
 

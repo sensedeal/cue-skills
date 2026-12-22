@@ -69,7 +69,7 @@ cue research "第四范式基本面" --template-id template_fnig0i --json
 | 参数 | 说明 |
 |---|---|
 | `--template-id <id>` | 搭子模板；裸 id 自动补 `template_` 前缀，纯数字后缀直接报错 |
-| `--conversation-id <id>` | 续接会话追问 |
+| `--conversation-id <id>` | 在原会话中发起新追问，可能再次扣费。超时或断线时请核对原会话，勿重新提交。 |
 | `-o, --output <file>` | 报告落盘（Markdown，附来源清单），支持 `~/` |
 | `--timeout <seconds>` | 整轮超时，默认 1200 |
 | `--json` | 输出 `{conversationId, elapsedMs, report, sources, timeline}` |

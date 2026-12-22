@@ -9,7 +9,7 @@ import os
 import tempfile
 import unittest
 
-from gen_scene_skills import REPO_PLAYBOOK_DIR, diff_snapshots, existing_scene_dirs
+from gen_scene_skills import SCENE_RUN, REPO_PLAYBOOK_DIR, diff_snapshots, existing_scene_dirs
 from gen_scene_skills import normalize_skill_md, plan_changes, scene_dir_name
 
 # The upstream copy normalize_skill_md patches away. These are the *literal*
@@ -169,7 +169,9 @@ class SceneExecutionTests(unittest.TestCase):
         for path in Path(REPO_PLAYBOOK_DIR).glob("*/SKILL.md"):
             with self.subTest(scene=path.parent.name):
                 body = path.read_text(encoding="utf-8")
-                for marker in ("cue_research", "cue research", "cue_task", "--task", "--buddy", "授权"):
+                self.assertTrue(body.endswith(SCENE_RUN))
+                for marker in ("cue_research", "cue research", "cue_task", "--task", "--buddy",
+                               "授权", "不立即提交调研", "clarify=true", "task_id"):
                     self.assertIn(marker, body)
                 for stale in ("research_run.py", "git clone", "--template-id", "~/.cue/config.json"):
                     self.assertNotIn(stale, body)

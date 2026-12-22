@@ -205,6 +205,21 @@ class TestUnifiedChannels(unittest.TestCase):
             self.assertIn(marker, instructions)
         self.assertNotIn("mcp-catalog", instructions)
 
+    def test_mcp_resume_keeps_one_operation(self):
+        section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
+        for marker in ("structuredContent", "isError", "submission_unconfirmed", "replayed: true",
+                       "original timestamp", "terminal result", "Never combine it with a stable operation key",
+                       "Save the returned `id`", "Reject a mismatched response ID"):
+            self.assertIn(marker, section)
+
+    def test_reader_has_a_distinct_delivery_contract(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Deliver a completed result")[1]
+        row = next(line for line in guide.splitlines() if line.startswith("| `reader`"))
+        self.assertIn("`media_type`", row)
+        self.assertIn("`detail`", row)
+        self.assertIn("`result.artifact.url`", guide)
+        self.assertIn("`result.availability`", guide)
+
     def test_api_examples_are_one_shot(self):
         import json
         guide = (SKILL.parent / "references/api.md").read_text(encoding="utf-8")

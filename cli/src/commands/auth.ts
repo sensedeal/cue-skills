@@ -129,9 +129,7 @@ export async function login(opts: AuthOptions): Promise<number> {
     if (isNotFound(err)) {
       console.error(
         `\n[cue] 服务端尚未开放设备码授权 (POST ${base}/cli/device/code)。\n` +
-          `  → 临时方案：到 ${API_KEY_PAGE} 创建 key，然后执行\n` +
-          `    cue auth login --api-key <key>\n` +
-          `  或 export CUE_API_KEY=sk-... 后重跑。\n`,
+          `  → 到 ${API_KEY_PAGE} 管理 Key，在宿主安全配置中设置 CUE_API_KEY。请勿将密钥写入命令行。\n`,
       );
       return EXIT.ERROR;
     }

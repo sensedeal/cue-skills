@@ -18,12 +18,14 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 
 ## 可以怎么问
 
+以下命令可能消耗积分。先看 `cue --help` 和宿主的工具列表，旧版本可能只支持部分能力。
+
 | 需求 | CLI | 统一 MCP |
 | --- | --- | --- |
-| 只说问题，让 Cue 判断 | `cue "问题"` | `cue_ask` |
-| 数据快查，查最近一次回购公告并附出处 | `cue search "问题"` | `cue_search` |
-| 深度调研，比较三年盈利变化 | `cue research "问题"` | `cue_research` |
-| 内容解析，提取网页正文 | `cue reader <URL>` | `cue_reader` |
+| 只说问题，让 Cue 判断 | `cue "平安银行最近一期财报里有哪些重要变化？"` | `cue_ask` |
+| 数据快查，查最近一次回购公告并附出处 | `cue search "腾讯控股最近一次回购的金额是多少？附公告原文。"` | `cue_search` |
+| 深度调研，比较三年盈利变化 | `cue research "对比宁德时代与比亚迪近三年的盈利能力。"` | `cue_research` |
+| 内容解析，提取网页正文 | `cue reader "https://www.iana.org/help/example-domains"` | `cue_reader` |
 | 续查原任务 | 由技能保留任务号 | `cue_task` |
 
 本地文件可用 `cue reader "<文件路径>"`。不要把本地路径传给远程 URL 工具。自动提问可能进入深度调研。Agent 在调用前核实付费授权，已有授权不重复询问。调研默认直接执行，明确希望先澄清才使用 `--clarify`。定时早报在 Cue 站内或外部 Agent 管理，每次触发只提交一次。按实际账单展示费用。
