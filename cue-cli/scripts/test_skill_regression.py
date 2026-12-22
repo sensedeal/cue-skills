@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Guard the unified Cue CLI Skill's result contract."""
 
-import json
 import re
 import unittest
 from pathlib import Path
@@ -10,7 +9,28 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1] / "SKILL.md"
 
 
+class TestRouting(unittest.TestCase):
+    def test_route_and_confirmation_boundaries(self):
+        instructions = SKILL.read_text(encoding="utf-8").split("## Choose the command")[1].split("## ")[0]
+        for marker in ("数据快查", "深度调研", "内容解析", "resolved_kind", "auto_route_disabled",
+                       "cue --help", "run immediately by default", "check spending authorization",
+                       "Never submit both modes", "--buddy", "buddy_name", "exact name"):
+            self.assertIn(marker, instructions)
+
+    def test_clarification_is_optional(self):
+        instructions = SKILL.read_text(encoding="utf-8").split("## Optional clarification")[1].split("## ")[0]
+        for marker in ("--clarify", "clarify: true", "confirmation.form", "proceed_best_effort",
+                       "cue_ask", "do not accept clarification options", "does not grant spending permission", "Never resubmit the question"):
+            self.assertIn(marker, instructions)
+
+
 class TestInstallation(unittest.TestCase):
+    def test_updates_require_approval(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]
+        for marker in ("cue update --json", "checked", "update_available", "user approves the specific version",
+                       "Never upgrade silently", "Never replace a host-managed connector"):
+            self.assertIn(marker, guide)
+
     def test_install_uses_published_version_without_waiting_for_hub(self):
         guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]
         self.assertIn("npm install -g @cueai/cue-cli@2.0.0", guide)
@@ -42,15 +62,6 @@ class TestDeviceAuthorization(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, self.section)
 
-    def test_existing_schedule_access_does_not_trigger_a_new_login(self):
-        for marker in (
-            "schedule management is enabled", "same account and tenant",
-            "pause or resume", "Do not switch credentials",
-            "Creating a new schedule", "explicit confirmation",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, self.section)
-
     def test_reader_reuses_ordinary_key_without_device_login(self):
         for marker in (
             "ordinary API Key", "Reader URLs and approved local files",
@@ -77,7 +88,7 @@ class TestDeviceAuthorization(unittest.TestCase):
         for marker in (
             "one source per submission", "foreground", "local_detail_unavailable",
             "local_bridge_failed", "cleanup_pending", "result.text", "HTML tables",
-            "preview", "do not parse again",
+            "preview", "do not parse again", "omni.result_bundle.v1", "content.text", "grounding.value",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, instructions)
@@ -174,67 +185,59 @@ class TestResultContract(unittest.TestCase):
                 self.assertIn(field, guidance)
 
 
-class TestScheduleManagement(unittest.TestCase):
-    def setUp(self):
-        instructions = SKILL.read_text(encoding="utf-8")
-        self.section = instructions.partition("## Manage an existing schedule\n")[2]
-        self.section = self.section.partition("\n## ")[0]
-        self.creation = instructions.partition("## Create an independent schedule\n")[2]
-        self.creation = self.creation.partition("\n## ")[0]
+class TestRecurringRequests(unittest.TestCase):
+    def test_respects_ownership_and_does_not_trigger_paid_work(self):
+        guide = SKILL.read_text(encoding="utf-8")
+        for marker in ("Cue website", "external agent", "original system", "Never turn a request",
+                       "spending permission for recurring work", "original task"):
+            self.assertIn(marker, guide)
+        for retired in ("confirm_schedule", "select_schedule", "research/schedules", "research/batches", "sentinel-link"):
+            self.assertNotIn(retired, guide)
 
-    def test_management_commands_are_distinct_from_research_submission(self):
-        for phrase in ("查看定时计划", "今天的历史", "暂停计划", "恢复计划"):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.section)
-        self.assertIn("`cue research --help`", self.section)
-        self.assertIn("Schedule management examples", self.section)
 
-    def test_scope_conflict_and_history_use_original_schedule(self):
-        for marker in (
-            "`schedule_ambiguous`", "`schedule_revision_conflict`",
-            "`schedule_update_unconfirmed`", "`schedule_id`", "`is_active`",
-            "read-only", "original report link",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, self.section)
+class TestUnifiedChannels(unittest.TestCase):
+    def test_one_connection_and_no_implicit_charge(self):
+        instructions = SKILL.read_text(encoding="utf-8").split("## Check the host")[0]
+        for marker in ("tools/list", "cue_ask", "cue_search", "cue_research", "cue_reader",
+                       "cue_task", "task_id", "after_task_id", "read-only",
+                       "Check spending authorization", "Never submit the same work through two paths",
+                       "Never send a local path", "clarify: true", "buddy_name"):
+            self.assertIn(marker, instructions)
+        self.assertNotIn("mcp-catalog", instructions)
 
-    def test_same_name_choice_is_bound_to_the_selected_entry(self):
-        example = re.search(r"```json\n([^\n]+)\n```", self.section)
-        self.assertIsNotNone(example)
-        selection = json.loads(example.group(1))
-        self.assertEqual(set(selection), {"action", "interaction_id"})
-        self.assertEqual(selection["action"], "select_schedule")
-        for marker in ("chosen entry", "same Cue credential", "never guess", "interactive choice"):
-            self.assertIn(marker, self.section)
+    def test_mcp_resume_keeps_one_operation(self):
+        section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
+        for marker in ("structuredContent", "isError", "submission_unconfirmed", "replayed: true",
+                       "original timestamp", "terminal result", "Never combine it with a stable operation key",
+                       "Save the returned `id`", "Reject a mismatched response ID"):
+            self.assertIn(marker, section)
 
-    def test_schedule_creation_uses_the_installed_single_plan_flow(self):
-        self.assertIn("Schedule creation (one independent plan)", self.creation)
-        self.assertIn("每个工作日 08:00", self.creation)
-        self.assertIn("Beijing time", self.creation)
-        self.assertIn("`schedule_input_required`", self.creation)
-        self.assertIn("show a separate preview for each plan", self.creation)
+    def test_reader_has_a_distinct_delivery_contract(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Deliver a completed result")[1]
+        row = next(line for line in guide.splitlines() if line.startswith("| `reader`"))
+        self.assertIn("`media_type`", row)
+        self.assertIn("`detail`", row)
+        self.assertIn("`result.artifact.url`", guide)
+        self.assertIn("`result.availability`", guide)
 
-    def test_exchange_trading_day_requests_require_agreement_to_weekday_scheduling(self):
-        for phrase in (
-            "exchange trading days", "exchange holidays", "explicitly choose",
-            "before requesting a preview", "separately requests a one-off report",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.creation)
+    def test_api_examples_are_one_shot(self):
+        import json
+        guide = (SKILL.parent / "references/api.md").read_text(encoding="utf-8")
+        bodies = [json.loads(raw) for raw in re.findall(r"`(\{.*?\})`", guide) if raw.startswith('{"')]
+        self.assertEqual([b.get("kind") for b in bodies], [None, "search", "research", "reader"])
+        for body in bodies[:3]:
+            self.assertEqual(set(body["input"]), {"query"})
+        self.assertTrue(bodies[3]["input"]["source"]["url"].startswith("https://"))
+        for marker in ("Idempotency-Key", "GET /tasks/{id}", "GET /tasks/{id}/billing", "GET /credits/balance"):
+            self.assertIn(marker, guide)
+        for retired in ("schedules", "/batches", "sentinel-link", "/chat/stream"):
+            self.assertNotIn(retired, guide)
 
-    def test_schedule_confirmation_is_distinct_from_research_confirmation(self):
-        example = re.search(r"```json\n([^\n]+)\n```", self.creation)
-        self.assertIsNotNone(example)
-        response = json.loads(example.group(1))
-        self.assertEqual(response["action"], "confirm_schedule")
-        self.assertIn("interaction_id", response)
-        self.assertNotIn("choice_id", response)
-        self.assertIn("`choice_id`", self.creation)
-        self.assertIn("that plan's preview", self.creation)
-
-    def test_each_audience_has_its_own_plan_name(self):
-        self.assertIn("independent plans", self.section)
-        self.assertNotIn("Schedule item management examples", self.section)
+    def test_automatic_followup_uses_the_resolved_command(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Follow the original task")[1]
+        for kind in ("search", "research"):
+            self.assertIn(f"cue {kind} --task <ID> --json", guide)
+        self.assertIn("resolved_kind", guide)
 
 
 if __name__ == "__main__":

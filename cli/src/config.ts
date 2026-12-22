@@ -32,7 +32,7 @@ import path from 'node:path';
  * 而根 `/api/oauth/token` 全 404）。
  */
 export const DEFAULT_BASE = 'https://cuecue.cn/a/api';
-export const API_KEY_PAGE = 'https://cuecue.cn/api-key';
+export const API_KEY_PAGE = 'https://cuecue.cn/hub/api-key';
 
 /** 凭证来源 —— `status` 与刷新逻辑据此分支 */
 export type CredentialSource = 'env' | 'credentials' | 'config' | 'none';

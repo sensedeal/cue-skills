@@ -14,10 +14,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf-8');
 const readJson = (rel: string) => JSON.parse(read(rel)) as Record<string, any>;
 
@@ -73,6 +74,7 @@ describe('版本号不漂移（打包脚本的派生结果）', () => {
 
 describe('cli.json 里与行为强相关的字段', () => {
   it('CLI 形态与 WorkBuddy 的既有约定保持不变', () => {
+    expect(metaJson.source).toBe('cue-research');
     expect(metaJson.type).toBe('cli');
     expect(metaJson.minWorkbuddyVersion).toBe('5.0.0'); // 用了 authDeviceFlow(5.0.0) 就必须声明
     expect(cliJson.authWaitForExit).toBe(true); // 不设它 → 子进程被立刻杀掉 → 无法轮询换 token
@@ -80,15 +82,12 @@ describe('cli.json 里与行为强相关的字段', () => {
     expect(cliJson.authDeviceFlow.codeEmbeddedInUri).toBe(true);
   });
 
-  it('auth 子命令三件套与 CLI 实际命令一致', () => {
-    expect(cliJson.auth.darwin).toBe('cue auth login');
-    expect(cliJson.unAuth.darwin).toBe('cue auth logout');
-    expect(cliJson.status.darwin).toBe('cue auth status');
-  });
-
   it('statusMatch 与 CLI 的输出文案对得上（#72 裁定⑦：文案仍是契约）', () => {
     // CLI 在已登录时打印「已登录 — key=… base=… (来源: credentials)」
     const re = new RegExp(cliJson.statusMatch);
+    for (const status of ['未登录 — 配置文件: credentials', 'not logged in', 'unauthenticated']) {
+      expect(re.test(status)).toBe(false);
+    }
     expect(re.test('已登录 — key=wka****abcd base=https://cuecue.cn/a/api (来源: credentials)')).toBe(true);
   });
 
@@ -96,7 +95,23 @@ describe('cli.json 里与行为强相关的字段', () => {
     expect(cliJson.authDeviceFlow.defaultExpiresInSeconds).toBe(600);
   });
 
-  it('init 仍从 npm 装（WorkBuddy 负责安装）', () => {
-    expect(cliJson.init.darwin).toBe('npm install -g @cueai/cue-cli');
+  it.each(['darwin', 'linux', 'win32'])('%s 仅由 init 准备定版 CLI，其余入口调用同一版本', platform => {
+    const bin = platform === 'win32' ? 'cue.cmd' : 'cue';
+    const spec = '--package=@cueai/cue-cli@1.1.0';
+    const run = `npm exec --prefer-offline --no ${spec} -- ${bin}`;
+    expect(cliJson.init[platform]).toBe(`npm exec --yes ${spec} -- ${bin} --version`);
+    expect(cliJson.versionCheck.command[platform]).toBe(`${run} --version`);
+    expect(cliJson.auth[platform]).toBe(`${run} auth login`);
+    expect(cliJson.unAuth[platform]).toBe(`${run} auth logout`);
+    expect(cliJson.status[platform]).toBe(`${run} auth status`);
+  });
+
+  it('Skill 的实际命令使用与清单一致的定版前缀', () => {
+    const skill = read('skills/cue-research-cli/SKILL.md');
+    const status = cliJson.status.linux;
+    const run = status.slice(0, -' auth status'.length);
+    expect(skill).toContain(`\`${run}\``);
+    expect(skill).toContain(`\`\`\`bash\n${run} research `);
+    expect(skill).not.toMatch(/^cue(?:\.cmd)?\s/m);
   });
 });

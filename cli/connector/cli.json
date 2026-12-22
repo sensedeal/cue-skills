@@ -4,9 +4,9 @@
     "version": ">=20.12"
   },
   "init": {
-    "darwin": "npm install -g @cueai/cue-cli",
-    "linux": "npm install -g @cueai/cue-cli",
-    "win32": "npm install -g @cueai/cue-cli"
+    "darwin": "npm exec --yes --package=@cueai/cue-cli@1.1.0 -- cue --version",
+    "linux": "npm exec --yes --package=@cueai/cue-cli@1.1.0 -- cue --version",
+    "win32": "npm exec --yes --package=@cueai/cue-cli@1.1.0 -- cue.cmd --version"
   },
   "npmRegistries": [
     "https://registry.npmmirror.com",
@@ -14,29 +14,29 @@
   ],
   "versionCheck": {
     "command": {
-      "darwin": "cue --version",
-      "linux": "cue --version",
-      "win32": "cue.cmd --version"
+      "darwin": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue --version",
+      "linux": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue --version",
+      "win32": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue.cmd --version"
     },
     "minVersion": "1.1.0",
     "versionPattern": "(\\d+\\.\\d+\\.\\d+)"
   },
   "auth": {
-    "darwin": "cue auth login",
-    "linux": "cue auth login",
-    "win32": "cue.cmd auth login"
+    "darwin": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth login",
+    "linux": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth login",
+    "win32": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue.cmd auth login"
   },
   "unAuth": {
-    "darwin": "cue auth logout",
-    "linux": "cue auth logout",
-    "win32": "cue.cmd auth logout"
+    "darwin": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth logout",
+    "linux": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth logout",
+    "win32": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue.cmd auth logout"
   },
   "status": {
-    "darwin": "cue auth status",
-    "linux": "cue auth status",
-    "win32": "cue.cmd auth status"
+    "darwin": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth status",
+    "linux": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue auth status",
+    "win32": "npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue.cmd auth status"
   },
-  "statusMatch": "已登录|logged in|loggedIn|authenticated",
+  "statusMatch": "已登录",
   "authUrlDomain": "cuecue.cn",
   "authWaitForExit": true,
   "authDeviceFlow": {

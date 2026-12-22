@@ -40,12 +40,12 @@ class CueDataMcpSkillRegression(unittest.TestCase):
         self.assertRegex(self.fm, re.compile(r'^\s*name:\s*cue-data-mcp$', re.M))
         self.assertRegex(
             self.fm,
-            re.compile(r'^\s*version:\s*"0\.3\.6"$', re.M),
+            re.compile(r'^\s*version:\s*"0\.4\.0"$', re.M),
         )
         self.assertIn('envOptional: ["CUE_API_KEY"]', self.fm)
         self.assertRegex(
             self.fm_zh,
-            re.compile(r'^\s*version:\s*"0\.3\.6"$', re.M),
+            re.compile(r'^\s*version:\s*"0\.4\.0"$', re.M),
         )
 
     def test_description_uses_trigger_form(self) -> None:
@@ -57,27 +57,21 @@ class CueDataMcpSkillRegression(unittest.TestCase):
         # 577 words at authoring; keep the same tight guard as the omni-reader skill
         self.assertLess(len(self.md.split()), 900, "SKILL.md is no longer thin")
 
-    def test_discovery_via_anonymous_catalog(self) -> None:
-        self.assertIn("GET https://cuecue.cn/api/mcp-catalog", self.md)
-        self.assertIn("anonymous, no key required", self.md)
-        self.assertIn("`external_status`", self.md)
-        self.assertIn("`routing`", self.md)
+    def test_unified_discovery(self):
+        for guide in (self.md, self.zh):
+            for field in ("tools/list", "cue_search", "query", "cue_task", "task_id"):
+                self.assertIn(field, guide)
+            self.assertNotIn("/api/mcp-catalog", guide)
+            self.assertNotIn("cue_research", guide)
 
-    def test_connection_contract_is_live_not_hardcoded(self) -> None:
-        # routing must come from the catalog DTO; no concrete group endpoints may be baked
-        self.assertIn("Use the live domain's `routing` verbatim", self.md)
-        self.assertIn("`tools/list`", self.md)
-        self.assertIn("Never hardcode tool names", self.md)
-        self.assertIn("406", self.md)
-        # only the <group> placeholder form may appear, never a real group path
-        # (setup.md included: it is the likeliest spot for a future concrete endpoint)
-        self.assertNotRegex(self.md, re.compile(r"mcp\.cuecue\.cn/api/[a-z_]+/mcp"))
-        self.assertNotRegex(self.setup, re.compile(r"mcp\.cuecue\.cn/api/[a-z_]+/mcp"))
+    def test_explicit_search_only(self):
+        self.assertIn("Never escalate to research", self.md)
+        self.assertIn("Submit once", self.md)
+        self.assertIn("cue search --task", self.md)
 
-    def test_scope_boundary_excludes_omni_reader(self) -> None:
-        self.assertIn("15 data domains", self.md)
-        self.assertIn("`omni-reader`", self.md)
-        self.assertIn("cue-omni-reader", self.md)
+    def test_domain_endpoints_stay_out_of_instructions(self):
+        for guide in (self.md, self.zh, self.setup):
+            self.assertNotRegex(guide, r"mcp\.cuecue\.cn/api/[a-z_]+/mcp")
 
     def test_key_handling_preserves_the_security_boundary(self) -> None:
         self.assertRegex(
@@ -87,25 +81,16 @@ class CueDataMcpSkillRegression(unittest.TestCase):
         self.assertIn("secret facility", self.md)
         self.assertIn("rotate it before continuing", self.md)
 
-    def test_catalog_is_the_only_source_of_truth(self) -> None:
-        self.assertRegex(
-            self.md,
-            re.compile(r"The catalog is the only source of truth", re.I),
-        )
-        self.assertIn("Never reuse a stale connection string", self.md)
+    def test_charges_are_not_estimated_per_tool(self):
+        for guide in (self.md, self.zh, self.setup):
+            self.assertNotIn("0.625", guide)
+        self.assertIn("Pending is not zero", self.md)
+        self.assertIn("待结算不等于零", self.zh)
 
-    def test_free_credits_section_matches_current_standard(self) -> None:
-        self.assertIn("0.625 credits per data call", self.md)
-        self.assertIn("16 data queries per day", self.md)
-        self.assertIn("https://cuecue.cn/hub/api-key", self.md)
-        self.assertIn("report the live value", self.md)
-
-    def test_zh_translation_parity(self) -> None:
-        self.assertIn("完整中文翻译", self.zh)
-        self.assertIn("https://cuecue.cn/api/mcp-catalog", self.zh)
-        self.assertIn("0.625 积分", self.zh)
-        self.assertIn("cue-omni-reader", self.zh)
-        self.assertIn("hub/api-key", self.zh)
+    def test_zh_translation_parity(self):
+        for guide in (self.md, self.zh):
+            for item in ("references/setup.md", "hub/api-key", "cue-cli", "cue search"):
+                self.assertIn(item, guide)
 
     def test_setup_reference_has_client_and_raw_paths(self) -> None:
         self.assertIn("Catalog endpoint", self.setup)

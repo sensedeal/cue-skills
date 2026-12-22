@@ -1,18 +1,20 @@
 ---
 name: cue-research
-description: "Use when the user asks a research question they want Cue to run — against a saved 搭子(buddy) template or as free-form deep research. Triggers: 帮我查/调研/研究 + 主体或话题; ask Cue about X; 用 Cue 跑一下 Y; 看看哪个搭子能查 X; 把刚才那次调研存成搭子. Public-data scope only — refuse for private-data scenarios (real AML / medical / internal accounting)."
+description: "仅在用户明确要求旧版 Python 调研、旧版仿写或旧会话回放时使用。"
 license: MIT
 metadata:
-  version: "0.3.8"
+  version: "0.3.9"
   requires:
     bins: ["python3"]
     envOptional: ["CUE_API_KEY", "CUE_API_BASE"]
   endpoints:
     base: "https://cuecue.cn/api"
-    apiKeyPage: "https://cuecue.cn/api-key"
+    apiKeyPage: "https://cuecue.cn/hub/api-key"
 ---
 
 # cue-research（中文版）
+
+> 仅用于明确指定的旧 Python 调研、旧会话回放或旧版仿写。新任务使用 `cue-cli` 或统一 MCP 的 `cue_research`。下文匹配、改写、确认与回放只适用于旧流程。超时、缺少工具或提交状态未知时不得切换到旧流程。
 
 本文件是 [`SKILL.md`](SKILL.md) 的完整中文翻译，语义与英文版一致。加载机制以英文 `SKILL.md` 为准；中文版供中文用户直接阅读或按需加载。
 
@@ -301,7 +303,7 @@ Stage 5 满意且是 4b 自由式跑时,问用户(**对外文案不出现 verb �
 
 ## 安全规则
 
-跟 cue-buddy 同源：API key 不出现在输出/日志/提交；用户粘了 key → 提醒去 cuecue.cn/api-key 立即轮换。**默认不上传本地材料**;仅当用户**明确要求做文档接地**(`--material`)时,经用户确认后才上传其指定的素材文件(用于 `file_retrieval` 检索),其余情况一律不碰用户本地文件。
+跟 cue-buddy 同源：API key 不出现在输出/日志/提交；用户粘了 key → 提醒去 cuecue.cn/hub/api-key 立即轮换。**默认不上传本地材料**;仅当用户**明确要求做文档接地**(`--material`)时,经用户确认后才上传其指定的素材文件(用于 `file_retrieval` 检索),其余情况一律不碰用户本地文件。
 
 ## 脚本到 verb 映射
 

@@ -27,6 +27,8 @@ let originalHome: string | undefined;
 
 beforeEach(() => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-cred-'));
+  // loadConfig also checks the legacy path under os.homedir().
+  vi.spyOn(os, 'homedir').mockReturnValue(home);
   originalHome = process.env.CUE_HOME;
   process.env.CUE_HOME = home;
   delete process.env.CUE_API_KEY;
@@ -34,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   try {
     fs.rmSync(home, { recursive: true, force: true });
   } catch {

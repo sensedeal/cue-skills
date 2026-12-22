@@ -1,10 +1,10 @@
 # cue-omni-reader
 
+> Only for the standalone Omni Reader connector and recovery of its original operations. For new tasks prefer `cue reader` or the unified `cue_reader` tool when available. Never send a local path to a URL tool. Do not bootstrap a separate Bridge for the unified CLI or resubmit a pending task here.
+
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 > An AI-agent skill that parses an HTTP(S) URL or an authorized local document, audio, or video source through the official [Cue Omni Reader](https://cuecue.cn) MCP surface — a thin instruction layer, never a custom parser or protocol driver.
-
-> **Sibling skills:** [`cue-buddy`](../cue-buddy) (author research buddies) · [`cue-research`](../cue-research) (run research in your agent). This skill handles *document/URL parsing*; the others handle *research*.
 
 ## What this skill is
 

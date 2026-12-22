@@ -1,5 +1,7 @@
 # DSH bundles
 
+> These bundles support existing DSH profiles. For new connections use [unified Cue MCP or CLI](../README.md) without configuring individual data domains.
+
 **[English](README.md)** · [中文](README.zh-CN.md)
 
 This directory holds **DeepSeek Harness (DSH) bundles** — small composition

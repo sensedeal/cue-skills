@@ -71,7 +71,7 @@ from paths import cue_config_dir, cue_root, CueNoWritableRootError  # noqa: E402
 # CUE_HOME changes after import are honored). load_config() also searches the
 # legacy ~/.cue/config.json so setting CUE_HOME doesn't hide an existing key.
 DEFAULT_BASE = "https://cuecue.cn/api"
-API_KEY_PAGE = "https://cuecue.cn/api-key"
+API_KEY_PAGE = "https://cuecue.cn/hub/api-key"
 
 
 class CueAPIError(Exception):

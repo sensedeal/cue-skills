@@ -1,10 +1,10 @@
 # cue-omni-reader
 
+> 仅用于独立 Omni Reader 连接器及其原操作的续查。新任务优先使用 `cue reader` 或可用的统一 MCP 工具 `cue_reader`。不得把本地路径传给 URL 工具，勿为统一 CLI 另装 Bridge，勿在这里重发未完成的任务。
+
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 > 一个 AI agent skill，通过官方 [Cue Omni Reader](https://cuecue.cn) MCP 工具面把 HTTP(S) URL 或已授权的本地文档、音频、视频解析成内容——薄指令层，绝不自行实现解析器或协议驱动。
-
-> **兄弟 skill:** [`cue-buddy`](../cue-buddy)（搭子 authoring）· [`cue-research`](../cue-research)（在 agent 里跑调研）。本 skill 负责**文档/URL 解析**，另两个负责**调研**。
 
 ## 本 skill 做什么
 

@@ -50,7 +50,7 @@ program
   .argument('<query>', '研究问题（自然语言）')
   .description('Run one deep research job and print the Markdown report')
   .option('--template-id <id>', '使用指定搭子模板')
-  .option('--conversation-id <id>', '续接已有会话')
+  .option('--conversation-id <id>', '在已有会话发起新追问，可能再次扣费')
   .option('-o, --output <file>', '报告落盘（Markdown）')
   .option('--timeout <seconds>', '整轮超时（默认 1200s）', '1200')
   .option('--base-url <url>', 'Cue API base URL')

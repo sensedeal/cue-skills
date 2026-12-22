@@ -1,5 +1,7 @@
 # DSH 组合包
 
+> 这里记录已有 DSH 组合包。新接入优先使用 [统一 Cue MCP 或 CLI](../README.zh-CN.md)，无需逐个配置数据域。
+
 **中文** · [English](README.md)
 
 本目录存放 **DeepSeek Harness (DSH) 组合包(bundle)** —— 装入 DSH profile 后,把 Cue 的能力(或任意外部 MCP server)以原生工具形式暴露给 Harness 的小型组成包。

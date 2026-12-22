@@ -1,6 +1,6 @@
 ---
 name: cue-omni-reader
-description: "Use when the user wants an external AI agent to parse or understand an HTTP(S) URL or an authorized local document, audio, or video source through Cue Omni Reader."
+description: "Use when the user explicitly chooses the standalone Omni Reader MCP connector or needs to resume an existing Omni Reader operation."
 license: MIT
 metadata:
   version: "0.5.8"
@@ -10,6 +10,8 @@ metadata:
 ---
 
 # Cue Omni Reader
+
+> Standalone operations only. For new work use `cue reader` or `cue_reader`. Never resubmit existing work.
 
 > 中文版见 [`SKILL.zh-CN.md`](SKILL.zh-CN.md) — complete Chinese translation.
 

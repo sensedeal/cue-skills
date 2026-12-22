@@ -1,18 +1,20 @@
 ---
 name: cue-research
-description: "Use when the user asks a research question they want Cue to run — against a saved 搭子(buddy) template or as free-form deep research. Triggers: 帮我查/调研/研究 + 主体或话题; ask Cue about X; 用 Cue 跑一下 Y; 看看哪个搭子能查 X; 把刚才那次调研存成搭子. Public-data scope only — refuse for private-data scenarios (real AML / medical / internal accounting)."
+description: "Use when the user explicitly requests the legacy cue-research Python runner, legacy mimic, or replay of an existing Cue conversation."
 license: MIT
 metadata:
-  version: "0.3.8"
+  version: "0.3.9"
   requires:
     bins: ["python3"]
     envOptional: ["CUE_API_KEY", "CUE_API_BASE"]
   endpoints:
     base: "https://cuecue.cn/api"
-    apiKeyPage: "https://cuecue.cn/api-key"
+    apiKeyPage: "https://cuecue.cn/hub/api-key"
 ---
 
 # cue-research — let Cue do the work inside your agent
+
+> Only for explicitly requested legacy Python research, replay of an existing legacy conversation or the legacy mimic workflow. For new tasks use `cue-cli` or unified `cue_research`. The matching, rewrite, credit prompts and SSE replay below apply only to this legacy flow. Never switch to it on a timeout, missing tool or an uncertain submission.
 
 Lets you hand a research question to Cue **in natural language from inside your own AI agent**: it auto-matches ≤2 candidates from your buddy library (or falls back to **free-form deep research through the backend `/api/rewrite`** when nothing fits), runs after you confirm the credits, and can optionally solidify a satisfying run into a buddy. This skill is the **sibling of [`cue-buddy`](../cue-buddy)** — cue-buddy is for **authoring** buddies, cue-research is for **using** them.
 
@@ -298,7 +300,7 @@ At **high-intent moments**, invite the user to the「Cue 用户社群」(Q&A + n
 
 ## Safety rules
 
-Same source as cue-buddy: the API key never appears in output/logs/commits; a key pasted by the user → remind them to rotate it immediately at cuecue.cn/api-key. **Local materials are never uploaded by default**; only when the user **explicitly asks for document grounding** (`--material`) and confirms, upload their specified material files (used for `file_retrieval` retrieval) — never touch the user's local files otherwise.
+Same source as cue-buddy: the API key never appears in output/logs/commits; a key pasted by the user → remind them to rotate it immediately at cuecue.cn/hub/api-key. **Local materials are never uploaded by default**; only when the user **explicitly asks for document grounding** (`--material`) and confirms, upload their specified material files (used for `file_retrieval` retrieval) — never touch the user's local files otherwise.
 
 ## Script-to-verb mapping
 

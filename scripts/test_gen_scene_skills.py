@@ -9,7 +9,7 @@ import os
 import tempfile
 import unittest
 
-from gen_scene_skills import REPO_PLAYBOOK_DIR, diff_snapshots, existing_scene_dirs
+from gen_scene_skills import SCENE_RUN, REPO_PLAYBOOK_DIR, diff_snapshots, existing_scene_dirs
 from gen_scene_skills import normalize_skill_md, plan_changes, scene_dir_name
 
 # The upstream copy normalize_skill_md patches away. These are the *literal*
@@ -152,6 +152,29 @@ class PlaybookSnapshotsCleanTest(unittest.TestCase):
                     f"{os.path.relpath(p, REPO_PLAYBOOK_DIR)} still carries '{marker}' "
                     f"— regenerate via scripts/gen_scene_skills.py --apply",
                 )
+
+
+class SceneExecutionTests(unittest.TestCase):
+    def test_old_runner_is_replaced_once(self):
+        intro = "# Scene\n\nScene description\n"
+        old = intro + "\n## 准备 Cue runner（首次用时，幂等）\ngit clone old\n"
+        current = normalize_skill_md(old)
+        self.assertTrue(current.startswith(intro))
+        self.assertNotIn("git clone", current)
+        self.assertEqual(current, normalize_skill_md(current))
+        self.assertEqual(current.count("## 用 Cue 生成一份报告"), 1)
+
+    def test_scene_snapshots_use_existing_connection(self):
+        from pathlib import Path
+        for path in Path(REPO_PLAYBOOK_DIR).glob("*/SKILL.md"):
+            with self.subTest(scene=path.parent.name):
+                body = path.read_text(encoding="utf-8")
+                self.assertTrue(body.endswith(SCENE_RUN))
+                for marker in ("cue_research", "cue research", "cue_task", "--task", "--buddy",
+                               "授权", "不立即提交调研", "clarify=true", "task_id"):
+                    self.assertIn(marker, body)
+                for stale in ("research_run.py", "git clone", "--template-id", "~/.cue/config.json"):
+                    self.assertNotIn(stale, body)
 
 
 if __name__ == "__main__":
