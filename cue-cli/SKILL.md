@@ -31,7 +31,7 @@ In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内�
 
 Pass a question, URL, or file path as one argument through the host's argument interface. Keep the text out of generated shell code. Read the single JSON object on stdout and use stderr for diagnostics.
 
-Use explicit Search when requested, even if multiple sources may be needed. Use the same authorization and clarification rules for routed and explicit research. Never turn a pending plan into a new request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
+Use explicit Search when requested, even if multiple sources may be needed. Never turn a pending plan into a new request. If the user names a buddy, check `cue research --help` for `--buddy` and pass the exact name as a separate argument. For MCP use `cue_research` with `buddy_name`. Do not combine a named buddy with clarification. Resolve any ambiguity in conversation before submitting. If the option is unavailable, offer upgrade guidance instead of silently running free-form research. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
 ## Create an independent schedule
 
@@ -90,7 +90,7 @@ The CLI owns credential storage. Never print a credential, ask the user to paste
 
 ## Optional clarification and earlier plans
 
-Only when the user asks for clarification, check the installed help for `--clarify` and add it to the automatic question or one-time research command. If unsupported, clarify in conversation before submitting. On unified MCP, use `clarify: true` only when requested and supported. Clarification does not grant spending permission.
+Only when the user asks for clarification, check the installed help for `--clarify` and use it only with an explicit one-time research command. Plain questions and `cue_ask` do not accept clarification options. If unsupported, clarify in conversation before submitting. On unified MCP, use `cue_research` with `action: "prepare"` and `clarify: true` only when requested and supported. If the host cannot return answers on the original task, clarify in conversation before submitting. Clarification does not grant spending permission.
 
 For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 

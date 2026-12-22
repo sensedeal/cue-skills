@@ -15,13 +15,13 @@ class TestRouting(unittest.TestCase):
         instructions = SKILL.read_text(encoding="utf-8").split("## Choose the command")[1].split("## ")[0]
         for marker in ("数据快查", "深度调研", "内容解析", "resolved_kind", "auto_route_disabled",
                        "cue --help", "run immediately by default", "check spending authorization",
-                       "Never submit both modes"):
+                       "Never submit both modes", "--buddy", "buddy_name", "exact name"):
             self.assertIn(marker, instructions)
 
     def test_clarification_is_optional(self):
         instructions = SKILL.read_text(encoding="utf-8").split("## Optional clarification")[1].split("## ")[0]
         for marker in ("--clarify", "clarify: true", "confirmation.form", "proceed_best_effort",
-                       "does not grant spending permission", "Never resubmit the question"):
+                       "cue_ask", "do not accept clarification options", "does not grant spending permission", "Never resubmit the question"):
             self.assertIn(marker, instructions)
 
 
