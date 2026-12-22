@@ -1,6 +1,6 @@
 ---
 name: cue-cli
-description: Use when the user asks a shell-capable agent to use Cue for a quick data question, cited research, an independent research schedule, URL or file parsing, device authorization, Key metadata, or Cue credits. Also use when an existing Cue CLI task needs its status or result.
+description: Use when the user asks a shell-capable agent to use Cue for a quick data question, cited research, URL or file parsing, device authorization, Key metadata, or Cue credits. Also use when an existing Cue CLI task needs its status or result.
 license: MIT
 ---
 
@@ -35,54 +35,17 @@ Pass a question, URL, or file path as one argument through the host's argument i
 
 Use explicit Search when requested, even if multiple sources may be needed. Never turn a pending plan into a new request. If the user names a buddy, check `cue research --help` for `--buddy` and pass the exact name as a separate argument. For MCP use `cue_research` with `buddy_name`. Do not combine a named buddy with clarification. Resolve any ambiguity in conversation before submitting. If the option is unavailable, offer upgrade guidance instead of silently running free-form research. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
-## Create an independent schedule
+## Recurring requests
 
-Check `cue research --help` for **Schedule creation (one independent plan)**. If it is absent, retain the request and give the upgrade guidance. Use one buddy, plan name, recurring time, and question per plan. Confirm the schedule in Beijing time. For two audiences using the same buddy, show a separate preview for each plan. Use a distinct user-facing name, such as 稳健型早报 or 科技主题早报.
+Cue CLI and Cue MCP run one task at a time. Manage recurring reports on the Cue website or in the external agent that owns the schedule. Keep existing plans in their original system. Never turn a request to create, list, pause or resume a schedule into a paid research task. Do not create a duplicate schedule or retry a retired command.
 
-If the user asks to run on exchange trading days, explain that the available weekday schedule runs Monday through Friday in Beijing time, including exchange holidays that fall on weekdays. Wait for the user to explicitly choose weekdays before requesting a preview. Use ordinary Research only if the user separately requests a one-off report.
-
-```bash
-cue research '为搭子「投顾早报」创建定时计划「稳健型早报」：每个工作日 08:00，研究「关注宏观、利率和政策」' --json
-```
-
-When Cue returns `schedule_input_required`, check the command's usage and clarify any missing details. Keep the request in the schedule flow. After each preview, wait for explicit approval of that plan. Pass the following JSON object on stdin to `cue research --json` using the interaction ID from that plan's preview.
-
-```json
-{"action":"confirm_schedule","interaction_id":"<interaction ID from Cue>"}
-```
-
-Include the returned `choice_id` when the user chooses among multiple buddy options. Hold the exact confirmation until Cue reads back the plan's original `schedule_id`. If the response is lost, resume the same confirmation in the same host and report each plan's outcome separately.
-
-## Manage an existing schedule
-
-Check `cue research --help` for **Schedule management examples** in the installed CLI. If they are absent, keep the original request and give the upgrade guidance for that host. Use the following forms for independent plans created on the site or with the CLI. Replace the example name with the exact plan name and pass the quoted text as one argument.
-
-```bash
-cue research '查看定时计划' --json
-cue research '查看计划「稳健型早报」今天的历史' --json
-cue research '暂停计划「科技主题早报」' --json
-cue research '恢复计划「科技主题早报」' --json
-```
-
-Keep an existing `schedule_id` in context. When the CLI returns `schedule_ambiguous`, offer numbered choices from that response. Use the plan name, timing, state, and buddy when available. If two labels still match, show their plan numbers for comparison with the website. Wait for the user's choice and never guess which plan to change.
-
-Keep the chosen entry's `interaction_id` private. Send it on stdin to `cue research --json` with the same Cue credential. Use the original choices even if the list order changes.
-
-```json
-{"action":"select_schedule","interaction_id":"<interaction ID from the chosen entry>"}
-```
-
-If the installed CLI returns choices without interaction IDs, narrow the request by plan name and buddy or use the CLI's interactive choice. For a pause or resume, report the returned `is_active`. On `schedule_revision_conflict` or `schedule_update_unconfirmed`, use the returned current plan or a read-only detail lookup. Present the current state and wait for the user to confirm a further change.
-
-Use the schedule's timezone for date-based history. Deliver structured reports from their existing tasks and preserve any original report link. Describe a missing report separately from a failed run, and report pending or unavailable charges with their returned status. A new paid Research run requires its own explicit request.
+For a requested agent-managed schedule, use the host's scheduling feature if available and authorized. Each trigger runs one ordinary research question. Check spending permission for recurring work, keep each returned task ID, and recover results and charges on the original task. If scheduling is unavailable, direct the user to the Cue website. Manage alerts on the website.
 
 ## Continue after device authorization
 
 When a command returns `authorization_pending`, show the public verification link and user code if present. Ask the user to sign in or register and approve the device in the browser. Keep the original request. After approval, use `cue login --json` to check the same authorization. Once device authorization succeeds, continue with the existing task ID. Run the retained command once only if it was waiting for login before submission.
 
 Use the existing ordinary API Key for Search, single Research tasks, Reader URLs and approved local files, and balance checks without device authorization. Use the same account and tenant to check the original task and its billing. A `status: valid` response confirms credential validity. Each operation still requires the account's usual permissions.
-
-When schedule management is enabled, the same Key can list plans, read their history, and pause or resume plans owned by the same account and tenant. Do not switch credentials or create a replacement if a plan is missing. Creating a new schedule requires service availability and explicit confirmation of the preview.
 
 On `invalid_credentials`, stop and ask the user to check the configured credential and environment. If an older Reader returns `device_credentials_required` or the CLI returns `local_bridge_key_unsupported` or `local_bridge_file_unsupported`, explain the version limitation and preserve any existing task ID. For an incompatible Bridge, recommend upgrading the CLI when a compatible build is available. In either case, do not resubmit the task, switch accounts, or start another login automatically.
 

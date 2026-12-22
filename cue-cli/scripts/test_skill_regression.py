@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Guard the unified Cue CLI Skill's result contract."""
 
-import json
 import re
 import unittest
 from pathlib import Path
@@ -59,15 +58,6 @@ class TestDeviceAuthorization(unittest.TestCase):
         for marker in (
             "`status: valid`", "device authorization", "Reader",
             "Key metadata", "`cue login keys --json`", "ordinary API Key",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, self.section)
-
-    def test_existing_schedule_access_does_not_trigger_a_new_login(self):
-        for marker in (
-            "schedule management is enabled", "same account and tenant",
-            "pause or resume", "Do not switch credentials",
-            "Creating a new schedule", "explicit confirmation",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, self.section)
@@ -195,67 +185,14 @@ class TestResultContract(unittest.TestCase):
                 self.assertIn(field, guidance)
 
 
-class TestScheduleManagement(unittest.TestCase):
-    def setUp(self):
-        instructions = SKILL.read_text(encoding="utf-8")
-        self.section = instructions.partition("## Manage an existing schedule\n")[2]
-        self.section = self.section.partition("\n## ")[0]
-        self.creation = instructions.partition("## Create an independent schedule\n")[2]
-        self.creation = self.creation.partition("\n## ")[0]
-
-    def test_management_commands_are_distinct_from_research_submission(self):
-        for phrase in ("查看定时计划", "今天的历史", "暂停计划", "恢复计划"):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.section)
-        self.assertIn("`cue research --help`", self.section)
-        self.assertIn("Schedule management examples", self.section)
-
-    def test_scope_conflict_and_history_use_original_schedule(self):
-        for marker in (
-            "`schedule_ambiguous`", "`schedule_revision_conflict`",
-            "`schedule_update_unconfirmed`", "`schedule_id`", "`is_active`",
-            "read-only", "original report link",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, self.section)
-
-    def test_same_name_choice_is_bound_to_the_selected_entry(self):
-        example = re.search(r"```json\n([^\n]+)\n```", self.section)
-        self.assertIsNotNone(example)
-        selection = json.loads(example.group(1))
-        self.assertEqual(set(selection), {"action", "interaction_id"})
-        self.assertEqual(selection["action"], "select_schedule")
-        for marker in ("chosen entry", "same Cue credential", "never guess", "interactive choice"):
-            self.assertIn(marker, self.section)
-
-    def test_schedule_creation_uses_the_installed_single_plan_flow(self):
-        self.assertIn("Schedule creation (one independent plan)", self.creation)
-        self.assertIn("每个工作日 08:00", self.creation)
-        self.assertIn("Beijing time", self.creation)
-        self.assertIn("`schedule_input_required`", self.creation)
-        self.assertIn("show a separate preview for each plan", self.creation)
-
-    def test_exchange_trading_day_requests_require_agreement_to_weekday_scheduling(self):
-        for phrase in (
-            "exchange trading days", "exchange holidays", "explicitly choose",
-            "before requesting a preview", "separately requests a one-off report",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.creation)
-
-    def test_schedule_confirmation_is_distinct_from_research_confirmation(self):
-        example = re.search(r"```json\n([^\n]+)\n```", self.creation)
-        self.assertIsNotNone(example)
-        response = json.loads(example.group(1))
-        self.assertEqual(response["action"], "confirm_schedule")
-        self.assertIn("interaction_id", response)
-        self.assertNotIn("choice_id", response)
-        self.assertIn("`choice_id`", self.creation)
-        self.assertIn("that plan's preview", self.creation)
-
-    def test_each_audience_has_its_own_plan_name(self):
-        self.assertIn("independent plans", self.section)
-        self.assertNotIn("Schedule item management examples", self.section)
+class TestRecurringRequests(unittest.TestCase):
+    def test_respects_ownership_and_does_not_trigger_paid_work(self):
+        guide = SKILL.read_text(encoding="utf-8")
+        for marker in ("Cue website", "external agent", "original system", "Never turn a request",
+                       "spending permission for recurring work", "original task"):
+            self.assertIn(marker, guide)
+        for retired in ("confirm_schedule", "select_schedule", "research/schedules", "research/batches", "sentinel-link"):
+            self.assertNotIn(retired, guide)
 
 
 if __name__ == "__main__":
