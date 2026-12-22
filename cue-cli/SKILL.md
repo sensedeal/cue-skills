@@ -12,7 +12,9 @@ Run Cue in the current host. Keep the user's original question or source and any
 
 Run `cue --version` in the same host that will run the task. This guide uses the 2.0.0 command and JSON contract. Use `cue <command> --help` for the capabilities actually installed.
 
-- If `cue` is missing or older than 2.0.0, keep the original request. On Node.js 20.12 or later, install or upgrade in place with `npm install -g @cueai/cue-cli@2.0.0`. Specify the version because an unversioned install may select 1.x. Run `cue --version` again in the same host before resuming the request.
+- If `cue --help` lists the update command, run `cue update --json` once per session. This is a read-only check. Only when both `checked` and `update_available` are true, show the current and latest versions and ask whether to update. Keep the task moving if the registry is offline or the user declines. Never upgrade silently or downgrade to an older release.
+- Only after the user approves the specific version, verify this is the user's global npm install and install that exact stable version with `npm install -g @cueai/cue-cli@<version>`. Accept only numeric major.minor.patch. Verify `cue --version` in the same host. Never replace a host-managed connector or resubmit a task after updating.
+- If `cue` is missing or older than 2.0.0, keep the original request. Ask before installing or upgrading. On Node.js 20.12 or later, install or upgrade in place with `npm install -g @cueai/cue-cli@2.0.0`. Specify the version because an unversioned install may select 1.x. Run `cue --version` again in the same host before resuming the request.
 - If installation fails, report the error without exposing credentials. Use an older integration only when the user explicitly chooses it.
 - If the terminal sees the new version and the agent sees the old version, refresh the agent's terminal or check its PATH before making a request.
 

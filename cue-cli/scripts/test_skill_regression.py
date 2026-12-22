@@ -26,6 +26,12 @@ class TestRouting(unittest.TestCase):
 
 
 class TestInstallation(unittest.TestCase):
+    def test_updates_require_approval(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]
+        for marker in ("cue update --json", "checked", "update_available", "user approves the specific version",
+                       "Never upgrade silently", "Never replace a host-managed connector"):
+            self.assertIn(marker, guide)
+
     def test_install_uses_published_version_without_waiting_for_hub(self):
         guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]
         self.assertIn("npm install -g @cueai/cue-cli@2.0.0", guide)
