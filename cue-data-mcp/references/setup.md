@@ -1,8 +1,10 @@
+> Legacy split connectors only. For new work use [Cue](../../cue-cli/SKILL.md). Do not assume old endpoints are available or infer current charges from old rates.
+
 # Cue Data MCP setup reference
 
 - **Catalog endpoint:** `GET https://cuecue.cn/api/mcp-catalog` — anonymous, no key required
 - **Credential:** `CUE_API_KEY`, obtained from <https://cuecue.cn/hub/api-key>
-- **Live domains:** 15 data domains (~104 tools) as of 2026-08-24; the catalog response is authoritative and may change at any time
+- **Availability** follows the current catalog for legacy clients only.
 
 The catalog returns everything an agent needs to connect: per live domain, a `routing` object with the exact `url`, `transport` (`streamable-http`), `protocol_version` (`2025-03-26`), and required `headers` (`Authorization: Bearer <CUE_API_KEY>`, `Accept: application/json, text/event-stream`). Always read routing from the catalog at session start; never reuse a stale connection string.
 
@@ -63,15 +65,3 @@ Do not embed `$CUE_API_KEY` values in skill files, logs, or generated JSON; keep
 | Tool error from `tools/call` | Tool-specific schema/argument mismatch | Obey the active schema from `tools/list`; retry only what the error says is retryable. |
 
 A connection error is not a data-absence claim; a single failed call is not a domain-wide outage. Report facts, not inferences.
-
-## Granted credits and billing
-
-Cue credits are the shared wallet behind the data MCP services. The exact current allowances follow the server-side billing policy and the pricing table; if a live value differs from the numbers below, report the live value.
-
-As of 2026-08-24 (new credit standard, 1 yuan = 10 credits; per-call costs listed are the ×2.5-adjusted values of the legacy table):
-
-- every account receives 10 granted credits daily — roughly **16 data queries per day** at 0.625 credits per data call (regulatory / macro / disclosure / statute / holdings / entity data / academic / IPO / ESOP / buyback / footnote groups);
-- new accounts receive a one-time 500-credit gift when obtaining `CUE_API_KEY` (~816 queries on day one, including the daily grant);
-- inviting a new user who registers gives both the inviter and the invitee 500 credits.
-
-When the user has no `CUE_API_KEY` yet, direct them to <https://cuecue.cn/hub/api-key> to register and get the key (one-time 500-credit gift plus the daily grant).

@@ -3,16 +3,18 @@ name: cue-buddy
 description: "Use when the user wants to author / validate / debug / test / tune / pin-as-frequent a Cue 搭子(buddy) research template for a recurring scenario (corporate-credit pre-diligence, compliance snapshot, earnings review, private-fund DD, etc.) via natural conversation. Triggers: 创建搭子 / 做一个 X 搭子 / 调试模板 / 测试我的搭子 / 提交模板 / 设为常用 / design a buddy for X / mark template as frequent. Public-data tool surface only — refuse for private-data scenarios (real AML / medical diagnosis / internal accounting)."
 license: MIT
 metadata:
-  version: "0.3.8"
+  version: "0.3.9"
   requires:
     bins: ["python3"]
     envOptional: ["CUE_API_KEY", "CUE_API_BASE"]
   endpoints:
     base: "https://cuecue.cn/api"
-    apiKeyPage: "https://cuecue.cn/api-key"
+    apiKeyPage: "https://cuecue.cn/hub/api-key"
 ---
 
 # cue-buddy — the buddy-template authoring tool
+
+> Use this skill for template authoring and maintenance. For a single run with an existing buddy, use `cue-cli` or unified `cue_research` with the exact buddy name. Do not create, modify, pin or test a template just to run it. Confirm spending before a billable template test.
 
 Lets business users **draft, validate, create, and debug** buddy templates inside their own AI agent, and submit them to their cuecue.cn template library. No code required — everything goes through the Cue production API.
 
@@ -24,7 +26,7 @@ Lets business users **draft, validate, create, and debug** buddy templates insid
 
 A **"buddy" (搭子)** is your reusable research companion in Cue: you solidify a *satisfying research path* into a template and **reuse it for the same class of scenario** (corporate-credit pre-diligence / public-record compliance snapshot / quarterly earnings review / wealth-management peer comparison / private-fund DD / sector-activity tracking / gov-procurement lead scan …). From then on you just supply the subject name or focus; the buddy gathers evidence per Cue's actual tool surface (A-share/HK/US equity / fund AMAC / business registry / courts / regulatory / capital flow / sell-side reports / procurement — all public data) and produces a structured report per the **report skeleton** you defined. Cue's product premise is *"turn satisfying research experiences into your AI companions"* — buddy templates are how that solidification happens.
 
-> **Key mental model:** Cue's public buddy library already has **100+ ready-made buddies for common scenarios**, callable by any account — **a one-off, non-recurring research task does not need a buddy to be authored first** (just say "research X" on the [cuecue.cn](https://cuecue.cn) web side or via the sibling skill [`cue-research`](../cue-research)). **This skill (`cue-buddy`) is for "you have a class of scenario you do repeatedly and want to solidify into your own buddy"** — author once, reuse for a long time.
+> **Key mental model:** Cue's public buddy library already has **100+ ready-made buddies for common scenarios**, callable by any account — **a one-off, non-recurring research task does not need a buddy to be authored first** (just say "research X" on the [cuecue.cn](https://cuecue.cn) web side or via the sibling skill [`cue-cli`](../cue-cli)). **This skill (`cue-buddy`) is for "you have a class of scenario you do repeatedly and want to solidify into your own buddy"** — author once, reuse for a long time.
 
 > **On first contact with a user, the agent must assume the user's library is NOT empty** (100+ system public buddies work for any account) — **never imply "+create is required before research can run"**; when unsure, call `search_templates(keyword="", include_system=True)` to see the real state.
 
@@ -65,7 +67,7 @@ Free-form copy like "buddy description/intro" is only displayed as a one-liner o
 2. **Intent split (2 choices, natural language, brief)**:
    > What would you like to do today?
    > 1. **You have a class of research scenario you do repeatedly** and want your own buddy (a few minutes; afterwards every such question runs through it) → I'll guide you
-   > 2. **You just want to research a company/topic right now** (one-off) → use the sibling skill [`cue-research`](../cue-research) (enable it per your agent's loading convention), or go straight to the [cuecue.cn](https://cuecue.cn) web side; **no need to author a buddy first** — the 100+ system public buddies run for any account
+   > 2. **You just want to research a company/topic right now** (one-off) → use the sibling skill [`cue-cli`](../cue-cli) (enable it per your agent's loading convention), or go straight to the [cuecue.cn](https://cuecue.cn) web side; **no need to author a buddy first** — the 100+ system public buddies run for any account
 3. **One quiet reminder line**: real tasks cost credits (roughly 3–8 积分 to start; always a confirmation before running); public data only (private-data scenarios like bank flows / medical records / internal ledgers are refused).
 4. **Stop.** Wait for the user to answer. Do not stuff `+author` / `+ask` / the full verb list / detailed steps into the first screen.
 
@@ -97,7 +99,7 @@ Detailed field spec: [`references/template-fields-spec.md`](references/template-
 
 ## Setup: one-time API key
 
-1. Open `https://cuecue.cn/api-key` (logged into your Cue account)
+1. Open `https://cuecue.cn/hub/api-key` (logged into your Cue account)
 2. Create an API key (format `sk...`), copy it
 3. Set it as an environment variable in your shell (once):
 
@@ -257,7 +259,7 @@ Full version: [`references/hard-rules.md`](references/hard-rules.md). The 5 most
 ## Security rules
 
 - The API key must never appear in text output / committed code / logs
-- **If the user accidentally pastes an `sk...` key into chat**: immediately tell them (1) don't send it again, (2) rotate the key at cuecue.cn/api-key right away (the previous one must be revoked). The agent must never repeat or print that string in later conversation
+- **If the user accidentally pastes an `sk...` key into chat**: immediately tell them (1) don't send it again, (2) rotate the key at cuecue.cn/hub/api-key right away (the previous one must be revoked). The agent must never repeat or print that string in later conversation
 - **User-provided local materials stay in the agent context only** — never uploaded to the Cue API, never written into `create / update` payloads, never committed to git
   - "Materials" is defined in [`references/materials-intake.md`](references/materials-intake.md) → "材料 的明确定义" section
   - If materials contain sensitive fields (client names / internal amounts / internal-control rules), after extracting the structure explicitly tell the user "used for template drafting; the original was not uploaded"

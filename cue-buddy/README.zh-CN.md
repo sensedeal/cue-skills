@@ -1,10 +1,10 @@
 # cue-buddy
 
+> 本技能负责搭子创作与维护。只想使用已有搭子时，用 `cue-cli` 或统一 MCP 的 `cue_research` 传完整名称。不要为运行调研而新建、修改、设常用或测试模板。付费测试前核实用户授权。
+
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 > 一个 AI agent skill,让业务专家通过对话起草、校验、测试、设为常用 [Cue](https://cuecue.cn) "搭子"调研模板——**不用写一行代码**。
-
-> **兄弟 skill:** [`cue-research`](../cue-research) — 在你的 AI agent 里**用**搭子(问 → 匹配 → 确认 → 跑 → 可选沉淀)。cue-buddy 负责**做**搭子,cue-research 负责**用**。
 
 ## Cue 是什么 / 搭子是什么
 
@@ -49,14 +49,14 @@ Agent: [reads SKILL.md → triggers +author flow]
 
 ## 状态
 
-**v0.3.8** — 当前版本（确切版本见 `SKILL.md` frontmatter）。cross-agent 已验证：详细写报告的那次（[`docs/verification-reports/2026-05-20-gemini-cli.md`](./docs/verification-reports/2026-05-20-gemini-cli.md)）是 v0.1.0 的 Gemini CLI 跑，正是它跑出 +test 长流断点、驱动了 replay fallback 加固（Claude Code + Codex CLI 同期一起验过）；v0.2.0 起有实活 cross-agent 跑（真实任务、live 生产 API），在 **Hermes、OpenClaw、Kimi** 等 agent 上。近版本：v0.3.3 与 cue-research 版本统一，v0.3.4 把运行时文件整合到单一可写根目录（`CUE_HOME`），v0.3.6 校验器强制业务语言输入。
+**v0.3.9** — 当前版本（确切版本见 `SKILL.md` frontmatter）。cross-agent 已验证：详细写报告的那次（[`docs/verification-reports/2026-05-20-gemini-cli.md`](./docs/verification-reports/2026-05-20-gemini-cli.md)）是 v0.1.0 的 Gemini CLI 跑，正是它跑出 +test 长流断点、驱动了 replay fallback 加固（Claude Code + Codex CLI 同期一起验过）；v0.2.0 起有实活 cross-agent 跑（真实任务、live 生产 API），在 **Hermes、OpenClaw、Kimi** 等 agent 上。近版本：v0.3.3 与 cue-research 版本统一，v0.3.4 把运行时文件整合到单一可写根目录（`CUE_HOME`），v0.3.6 校验器强制业务语言输入。
 
 ## 适合谁用
 
 - **业务专家**:金融 / 银行授信 / 资管投顾 / 私募尽调 / 合规监管研究 / 行业咨询(以公开数据可调研为前提)
 - 懂场景但不写 Python、不读 API spec
 - 有 Cue 账号([cuecue.cn](https://cuecue.cn) 注册)
-- 有 API key([cuecue.cn/api-key](https://cuecue.cn/api-key) 创建)
+- 有 API key([cuecue.cn/hub/api-key](https://cuecue.cn/hub/api-key) 创建)
 
 如果你是开发者要把 Cue 集成到自有应用,**直接用 [Cue API docs](https://cuecue.cn)**;本 skill 是为非技术 author 优化的。
 
@@ -73,7 +73,7 @@ Clone 本仓库(或 download 这个目录),让 agent load 它。
 
 ### 2. 配 API key(一次)
 
-到 [https://cuecue.cn/api-key](https://cuecue.cn/api-key) 建 key,然后:
+到 [https://cuecue.cn/hub/api-key](https://cuecue.cn/hub/api-key) 建 key,然后:
 
 ```bash
 export CUE_API_KEY=sk...

@@ -3,16 +3,18 @@ name: cue-buddy
 description: "Use when the user wants to author / validate / debug / test / tune / pin-as-frequent a Cue 搭子(buddy) research template for a recurring scenario (corporate-credit pre-diligence, compliance snapshot, earnings review, private-fund DD, etc.) via natural conversation. Triggers: 创建搭子 / 做一个 X 搭子 / 调试模板 / 测试我的搭子 / 提交模板 / 设为常用 / design a buddy for X / mark template as frequent. Public-data tool surface only — refuse for private-data scenarios (real AML / medical diagnosis / internal accounting)."
 license: MIT
 metadata:
-  version: "0.3.8"
+  version: "0.3.9"
   requires:
     bins: ["python3"]
     envOptional: ["CUE_API_KEY", "CUE_API_BASE"]
   endpoints:
     base: "https://cuecue.cn/api"
-    apiKeyPage: "https://cuecue.cn/api-key"
+    apiKeyPage: "https://cuecue.cn/hub/api-key"
 ---
 
 # cue-buddy（中文版）
+
+> 本技能负责搭子创作与维护。只想使用已有搭子时，用 `cue-cli` 或统一 MCP 的 `cue_research` 传完整名称。不要为运行调研而新建、修改、设常用或测试模板。付费测试前核实用户授权。
 
 本文件是 [`SKILL.md`](SKILL.md) 的完整中文翻译，语义与英文版一致。加载机制以英文 `SKILL.md` 为准；中文版供中文用户直接阅读或按需加载。
 
@@ -26,7 +28,7 @@ metadata:
 
 **一个"搭子"是 Cue 里的专属调研伙伴**:把"满意的研究路径"沉淀成模板,**反复用于同类场景**(对公授信预尽调 / 主体合规风险公开快照 / 季度财报点评 / 财富投顾对比 / 私募尽调 / 行业景气跟踪 / 政府采购线索分析 ...)。之后只需输入主体名/重点,搭子按 Cue 实际工具面(A 股/港股/美股 / 基金 AMAC / 工商 / 司法 / 监管 / 资金流 / 行业研报 / 招投标 等公开数据)自动取证、按你定好的**报告骨架**自动产出结构化报告。Cue 的产品命题是"**把满意经历沉淀成你身边的 AI 伙伴**"——搭子模板就是这个沉淀的载体。
 
-> **重要心智模型**:**Cue 公开搭子库已经有 100+ 个常见场景的搭子**,任何账号都能立刻调用——**一次性、不重复的调研不需要先建搭子**(去 [cuecue.cn](https://cuecue.cn) 网页端或兄弟 skill [`cue-research`](../cue-research) 直接说"调研 X"即可)。**本 skill (`cue-buddy`) 是给"你有一类反复要做的场景、想沉淀成专属搭子"的人用的**——一次起草、长期复用。
+> **重要心智模型**:**Cue 公开搭子库已经有 100+ 个常见场景的搭子**,任何账号都能立刻调用——**一次性、不重复的调研不需要先建搭子**(去 [cuecue.cn](https://cuecue.cn) 网页端或兄弟 skill [`cue-cli`](../cue-cli) 直接说"调研 X"即可)。**本 skill (`cue-buddy`) 是给"你有一类反复要做的场景、想沉淀成专属搭子"的人用的**——一次起草、长期复用。
 
 > **agent 首次跟用户对话时,默认认为用户库非空**(系统公开搭子 100+ 任何账号都能用),**不要暗示"必须先 +create 才能跑调研"**;不确定时调 `search_templates(keyword="", include_system=True)` 看真实状态。
 
@@ -67,7 +69,7 @@ metadata:
 2. **意图分流(2 选 1,自然语言,带 brief 说明)**:
    > 你今天想做什么?
    > 1. **有反复要做的某类调研场景**,想做个自己的搭子(几分钟搞定;之后这类问题都用它跑) → 我引导你
-   > 2. **就想立刻调研一下某个公司/话题**(一次性) → 用兄弟 skill [`cue-research`](../cue-research)(按你 agent 的加载方式启用),或直接去 [cuecue.cn](https://cuecue.cn) 网页端;**不用先建搭子**,系统公开搭子 100+ 任何账号都能跑
+   > 2. **就想立刻调研一下某个公司/话题**(一次性) → 用兄弟 skill [`cue-cli`](../cue-cli)(按你 agent 的加载方式启用),或直接去 [cuecue.cn](https://cuecue.cn) 网页端;**不用先建搭子**,系统公开搭子 100+ 任何账号都能跑
 3. **一行隐性提醒**:跑真任务花积分(粗略 3-8 积分 起步,跑前必有确认);只看公开数据(私有数据场景如银行流水/病历/内账会被拒)。
 4. **停**。等用户回答。**不要塞 `+author` / `+ask` / 完整 verb 列表 / 详细 step**。
 
@@ -99,7 +101,7 @@ metadata:
 
 ## 准备：API key 一次性配置
 
-1. 打开 `https://cuecue.cn/api-key`（已登录 Cue 账号）
+1. 打开 `https://cuecue.cn/hub/api-key`（已登录 Cue 账号）
 2. 创建一个 API key（格式 `sk...`），复制
 3. 在 shell 里设置环境变量（一次即可）：
 
@@ -259,7 +261,7 @@ Agent 用 `Read` / `WebFetch` 读取后，**只在本地 agent 上下文里使�
 ## 安全规则
 
 - API key 绝不出现在文本输出 / 提交的代码 / 日志里
-- **如果用户不慎在对话里粘了 `sk...` 形式的 key**：立即提醒用户 (1) 不要再发，(2) 到 cuecue.cn/api-key 立即轮换该 key（之前那一份要废掉）。Agent 在后续对话中绝不复述/打印那段字符
+- **如果用户不慎在对话里粘了 `sk...` 形式的 key**：立即提醒用户 (1) 不要再发，(2) 到 cuecue.cn/hub/api-key 立即轮换该 key（之前那一份要废掉）。Agent 在后续对话中绝不复述/打印那段字符
 - **用户提供的本地材料只在 agent 上下文中使用**，绝不上传到 Cue API、绝不写进 `create / update` payload、绝不入 git
   - "材料"定义见 [`references/materials-intake.md`](references/materials-intake.md) → "材料 的明确定义" 段
   - 如材料含敏感字段（客户名 / 内部金额 / 内控规则），抽取结构后明确告知用户"已用作模板起草，原文未上传"

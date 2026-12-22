@@ -1,5 +1,7 @@
 # DSH bundles — overview
 
+> These bundles support existing DSH profiles. For new connections use [unified Cue MCP or CLI](../README.md) without configuring individual data domains.
+
 **[English](dsh-bundles.md)** · [中文](dsh-bundles.zh-CN.md)
 
 This repository ships, alongside its agent **skills**, a set of

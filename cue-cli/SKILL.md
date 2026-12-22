@@ -1,20 +1,42 @@
 ---
 name: cue-cli
-description: Use when the user asks a shell-capable agent to use Cue for a quick data question, cited research, URL or file parsing, device authorization, Key metadata, or Cue credits. Also use when an existing Cue CLI task needs its status or result.
+description: Use when someone wants Cue to answer a question, query data, run research, parse a URL or file, recover a task, sign in or check credits via Cue CLI, unified Cue MCP or an existing Cue API integration.
 license: MIT
 ---
 
 # Cue CLI
 
-Run Cue in the current host. Keep the user's original question or source and any returned task ID in the session so the user can speak naturally.
+Use Cue in the current host. Keep the user's original question or source and any returned task ID in the session so the user can speak naturally.
 
-## Check the host
+## Use one connection
 
-Run `cue --version` in the same host that will run the task. This guide uses the 2.0.0 command and JSON contract. Use `cue <command> --help` for the capabilities actually installed.
+Keep the user's chosen connection. For existing work, stay on its original account, tenant, channel and task. Otherwise use an available unified Cue connection. If Cue MCP is already connected, do not require a shell, CLI install or a second login. For a shell workflow use the CLI below. Only use direct HTTP when requested or already integrated. Never submit the same work through two paths.
+
+Check spending authorization before any potentially billable submission, including automatic routing and parsing. If already granted for this scope, proceed without asking again. Otherwise explain the possible cost and ask once in the conversation. Login and clarification do not grant spending permission. Never submit to estimate cost.
+
+### Unified Cue MCP
+
+For a new connection use the official Streamable HTTP endpoint `https://mcp.cuecue.cn/api/cue/mcp`. Use the host's live `tools/list` and input schemas. Keep existing OAuth, OneKey or API Key authentication in the connector. Never put credentials, account identifiers or order details in tool arguments. When only `cue_task` is available, the connection is read-only. Offer status lookup only. If a tool is missing, explain the limitation before choosing another route.
+
+| Intent | Tool and arguments |
+| --- | --- |
+| Unqualified question | `cue_ask` with `query`. Check `resolved_kind` against `kind`. |
+| Explicit data lookup | `cue_search` with `query`. Stay in quick search even for partial results. |
+| Explicit deep research | `cue_research` with `query`. Use the advertised direct start form. An optional `buddy_name` must be an exact name. Never drop a requested buddy to fit an older schema. |
+| Parse a public HTTPS URL | `cue_reader` with `url`. Only include options the live schema accepts. Never send a local path as a URL. |
+| Resume | `cue_task` with the original `task_id`. Follow the result and billing rules below. |
+
+Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If the schema requires `action: "prepare"`, include it only for this interaction. Answer using the original task and advertised confirmation schema. If continuation is unavailable, clarify in chat before starting. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
+
+A replay is the original operation. Keep its timestamp and sources. On a lost response, recover through the original connection. If the original operation cannot be identified, stop and disclose uncertainty. Use `after_task_id` only for an explicitly requested fresh run when the tool supports it. Never use it to poll. For direct API requests read [the task contract](references/api.md). Otherwise skip the API instructions.
+
+## Check the host (CLI only)
+
+For MCP and API work, skip CLI setup and commands. Keep the same spending, recurrence, recovery and result rules. Run `cue --version` in the same host that will run the task. This guide covers 2.x. Earlier builds may support fewer commands. Use `cue <command> --help` for the capabilities actually installed.
 
 - If `cue --help` lists the update command, run `cue update --json` once per session. This is a read-only check. Only when both `checked` and `update_available` are true, show the current and latest versions and ask whether to update. Keep the task moving if the registry is offline or the user declines. Never upgrade silently or downgrade to an older release.
-- Only after the user approves the specific version, verify this is the user's global npm install and install that exact stable version with `npm install -g @cueai/cue-cli@<version>`. Accept only numeric major.minor.patch. Verify `cue --version` in the same host. Never replace a host-managed connector or resubmit a task after updating.
-- If `cue` is missing or older than 2.0.0, keep the original request. Ask before installing or upgrading. On Node.js 20.12 or later, install or upgrade in place with `npm install -g @cueai/cue-cli@2.0.0`. Specify the version because an unversioned install may select 1.x. Run `cue --version` again in the same host before resuming the request.
+- For an update, only after the user approves the specific version, verify this is the user's global npm install and install that exact stable version with `npm install -g @cueai/cue-cli@<version>`. Accept only numeric major.minor.patch. Verify `cue --version` in the same host. Never replace a host-managed connector or resubmit a task after updating.
+- If `cue` is missing or older than 2.0.0, keep the original request. Ask before installing or upgrading. On Node.js 20.12 or later, check `npm view @cueai/cue-cli@latest version`. When stable is 2.x, offer `npm install -g @cueai/cue-cli@latest`. If latest still selects 1.x, offer the published 2.0.0 build explicitly with `npm install -g @cueai/cue-cli@2.0.0` and explain its limited command set. Never replace a newer installation. Run `cue --version` again in the same host before resuming the request.
 - If installation fails, report the error without exposing credentials. Use an older integration only when the user explicitly chooses it.
 - If the terminal sees the new version and the agent sees the old version, refresh the agent's terminal or check its PATH before making a request.
 
@@ -37,7 +59,7 @@ Use explicit Search when requested, even if multiple sources may be needed. Neve
 
 ## Recurring requests
 
-Cue CLI and Cue MCP run one task at a time. Manage recurring reports on the Cue website or in the external agent that owns the schedule. Keep existing plans in their original system. Never turn a request to create, list, pause or resume a schedule into a paid research task. Do not create a duplicate schedule or retry a retired command.
+Each Cue submission starts at most one task. Manage recurring reports on the Cue website or in the external agent that owns the schedule. Keep existing plans in their original system. Never turn a request to create, list, pause or resume a schedule into a paid research task. Do not create a duplicate schedule or retry a retired command.
 
 For a requested agent-managed schedule, use the host's scheduling feature if available and authorized. Each trigger runs one ordinary research question. Check spending permission for recurring work, keep each returned task ID, and recover results and charges on the original task. If scheduling is unavailable, direct the user to the Cue website. Manage alerts on the website.
 
@@ -53,13 +75,13 @@ Listing Key metadata still requires device authorization. Only when the user ask
 
 The CLI owns credential storage. Never print a credential, ask the user to paste it, or pass it as a command argument.
 
-## Optional clarification and earlier plans
+## Optional clarification and earlier plans (CLI)
 
-Only when the user asks for clarification, check the installed help for `--clarify` and use it only with an explicit one-time research command. Plain questions and `cue_ask` do not accept clarification options. If unsupported, clarify in conversation before submitting. On unified MCP, use `cue_research` with `action: "prepare"` and `clarify: true` only when requested and supported. If the host cannot return answers on the original task, clarify in conversation before submitting. Clarification does not grant spending permission.
+Only when the user asks for clarification, check the installed help for `--clarify` and use it only with an explicit one-time research command. On MCP request `clarify: true` only for explicit research. Plain questions and `cue_ask` do not accept clarification options. If unsupported, clarify in conversation before submitting. If the host cannot return answers on the original task, clarify in conversation before submitting. Clarification does not grant spending permission.
 
 For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 
-For older tasks without a form, follow the plan flow below.
+Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.
 
 When JSON output includes `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Use only the current choices. If they differ, explain what each would investigate in one short sentence. If none fits, let the user refine the question or stop. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
 
@@ -69,7 +91,7 @@ Pass one JSON object on stdin to `cue research --json` once the user selects a p
 {"action":"respond","interaction_id":"interaction_example","choice_id":"direct"}
 ```
 
-Send the real values supplied by the CLI. An expired interaction requires a current preview and a new choice. A read using `--task` only retrieves status and never submits the choice. Keep machine references in session context so the user can confirm by label or number.
+Send the real values supplied by the CLI. On expiry, stop and explain the status. Never replay an old preview or silently start a new task. A read using `--task` only retrieves status and never submits the choice. Keep machine references in session context so the user can confirm by label or number.
 
 ## Handle a source file
 
@@ -93,7 +115,7 @@ When Cue gives a Reader result retention window, tell the user when to save or e
 
 ## Follow the original task
 
-- For `preparing` or `running`, use the same command with `--task <ID> --json` to retrieve the original status and result. Never restart a task to obtain its result or bill.
+- For `preparing` or `running`, use the original CLI subcommand with `--task <ID> --json`. After an automatic question, use `cue search --task <ID> --json` or `cue research --task <ID> --json` according to the verified `resolved_kind`. Never send the question again to check progress. Never restart a task to obtain its result or bill.
 - If Cue CLI lost the server response before receiving a task ID, retry the original command only when the original pending submission is still available. Use the same host, configuration directory, endpoint, credential and input, including Reader detail and the unchanged file. Let the CLI reuse its saved key.
 - If the agent lost the CLI output, Cue may already have delivered the task ID and cleared its saved key. When delivery or local recovery is uncertain, do not automatically submit again. Look for the original task in session history. If it cannot be recovered, explain that a new attempt may consume additional credits and wait for the user's decision.
 - When `billing.status` is `settled`, report the exact `credits_charged` value, including zero. Use “settlement pending” for `pending` and “charge unavailable” when the charge cannot be read. Show an available balance separately.

@@ -1,6 +1,6 @@
 ---
 name: cue-omni-reader
-description: "当用户需要外部 AI agent 通过 Cue Omni Reader 解析或理解一个 HTTP(S) URL 或已授权的本地文档、音频、视频源时使用。触发词：解析/读取 URL、本地文档、音频、视频、OCR、PDF、网页内容。"
+description: "仅在用户明确使用独立 Omni Reader MCP 连接器或续查其已有操作时使用。"
 license: MIT
 metadata:
   version: "0.5.8"
@@ -10,6 +10,8 @@ metadata:
 ---
 
 # Cue Omni Reader（中文版）
+
+> 仅用于独立 Omni Reader 连接器及其原操作的续查。新任务优先使用 `cue reader` 或可用的统一 MCP 工具 `cue_reader`。不得把本地路径传给 URL 工具，勿为统一 CLI 另装 Bridge，勿在这里重发未完成的任务。
 
 本文件是 [`SKILL.md`](SKILL.md) 的完整中文翻译，语义与英文版一致。加载机制以英文 `SKILL.md` 为准。
 

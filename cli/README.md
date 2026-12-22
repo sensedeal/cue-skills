@@ -1,5 +1,7 @@
 # @cueai/cue-cli
 
+> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。先核对版本，发现 2.x 时停止旧流程。勿替换宿主管理的 CLI，勿在其他通道重发原任务。
+
 Cue（[cuecue.cn](https://cuecue.cn)）深度研究的本地 CLI 桥梁。定位与 `@cueai/omni-reader-mcp` 一致：只做本地客户端，凭证自己管，命令可被 WorkBuddy 之类的宿主调度。
 
 - 命令名：`cue`
@@ -16,10 +18,12 @@ Cue（[cuecue.cn](https://cuecue.cn)）深度研究的本地 CLI 桥梁。定位
   `{origin}/api`，所以**你只需要配 AS 那个 base**，业务侧不用另配。
   分族规则、实测依据与「为什么不能靠发现（AS 的 well-known 推不出业务 base）」见 `src/bases.ts`。
 
-## 安装
+## 旧版环境安装
+
+仅用于独立的旧版验证环境，请勿覆盖现有 2.x 或宿主管理的版本。
 
 ```bash
-npm install -g @cueai/cue-cli
+npm install -g @cueai/cue-cli@1.1.0
 cue doctor
 ```
 
@@ -27,7 +31,7 @@ cue doctor
 
 ```bash
 cue auth login          # 设备码授权：打印 https:// 授权 URL，轮询换 token
-cue auth login --api-key sk-...   # 已有 key，直接写入，跳过浏览器
+# 已有 Key 时在宿主的安全配置中设置 CUE_API_KEY，不要把密钥写进命令行。
 cue auth status         # 无副作用，退出码 0=已登录 / 2=未登录
 cue auth logout         # 撤销远端会话（best-effort）+ 清除本地凭证
 ```
@@ -107,7 +111,7 @@ npm run build     # tsc → dist/
 
 - 设备码 OAuth 令牌只写入 `~/.cue/credentials.json`（0600）；自填的长期 key 只写入 `~/.cue/config.json`（0600）。两者不进日志、不进 argv（除非显式 `--api-key`）；
 - 输出中的 key 一律脱敏（`sk-****mnop`）；
-- `--api-key` 明文会出现在进程列表，非必要不使用，用后建议到 cuecue.cn/api-key 轮换。
+- `--api-key` 明文会出现在进程列表，非必要不使用，用后建议到 cuecue.cn/hub/api-key 轮换。
 - ⚠️ **`cue auth logout` 对长期 api_key 只能清本地**：服务端不提供由 CLI 自撤销这类 key 的接口，
-  所以它会**如实告诉你**需要到 cuecue.cn/api-key 页面删除，而不是假装撤销成功。
+  所以它会**如实告诉你**需要到 cuecue.cn/hub/api-key 页面删除，而不是假装撤销成功。
   设备码 OAuth 令牌则会被真正撤销（撤销即时生效）。

@@ -1,10 +1,10 @@
 # cue-buddy
 
+> Use this skill for template authoring and maintenance. For a single run with an existing buddy, use `cue-cli` or unified `cue_research` with the exact buddy name. Do not create, modify, pin or test a template just to run it. Confirm spending before a billable template test.
+
 **[English](README.md) · [中文](README.zh-CN.md)**
 
 > An AI-agent skill that lets business experts author, validate, test, and pin-as-frequent [Cue](https://cuecue.cn) "buddy" templates — without writing code.
-
-> **Sibling skill:** [`cue-research`](../cue-research) — for *using* buddies (ask → match → confirm → run → optionally save as a buddy) from inside your AI agent. cue-buddy is the *author* tool; cue-research is the *use* tool.
 
 ## What is Cue / What is a buddy
 
@@ -48,14 +48,14 @@ Agent: [reads SKILL.md → triggers +author flow]
 
 ## Status
 
-**v0.3.8** — current (exact version in `SKILL.md` frontmatter). Cross-agent verified: the detailed write-up ([`docs/verification-reports/2026-05-20-gemini-cli.md`](./docs/verification-reports/2026-05-20-gemini-cli.md)) documents the v0.1.0 Gemini CLI run that drove the `+test` long-stream replay-fallback hardening (Claude Code + Codex CLI verified alongside); v0.2.0 added live cross-agent runs (real tasks against the production API) on Hermes, OpenClaw, and Kimi. Since then: v0.3.3 unified versioning with cue-research, v0.3.4 consolidated all runtime files under a single writable root (`CUE_HOME`), v0.3.6 enforces business-language user queries in the validator.
+**v0.3.9** — current (exact version in `SKILL.md` frontmatter). Cross-agent verified: the detailed write-up ([`docs/verification-reports/2026-05-20-gemini-cli.md`](./docs/verification-reports/2026-05-20-gemini-cli.md)) documents the v0.1.0 Gemini CLI run that drove the `+test` long-stream replay-fallback hardening (Claude Code + Codex CLI verified alongside); v0.2.0 added live cross-agent runs (real tasks against the production API) on Hermes, OpenClaw, and Kimi. Since then: v0.3.3 unified versioning with cue-research, v0.3.4 consolidated all runtime files under a single writable root (`CUE_HOME`), v0.3.6 enforces business-language user queries in the validator.
 
 ## Who this is for
 
 - **Domain experts**: finance / banking credit / asset management / private fund DD / regulatory compliance / corporate-strategy research / industry analyst
 - Knows their scenario deeply but does not write Python and does not read API specs
 - Has a Cue account (sign up at [cuecue.cn](https://cuecue.cn))
-- Has an API key (create one at [cuecue.cn/api-key](https://cuecue.cn/api-key))
+- Has an API key (create one at [cuecue.cn/hub/api-key](https://cuecue.cn/hub/api-key))
 
 If you are a developer integrating Cue into a custom application, use the [Cue API docs](https://cuecue.cn) directly. This skill is opinionated for non-technical authoring.
 
@@ -72,7 +72,7 @@ Clone this repo (or download the directory) and tell your agent to load it.
 
 ### 2. Configure your API key (one-time)
 
-Create a key at [https://cuecue.cn/api-key](https://cuecue.cn/api-key), then set it as an environment variable:
+Create a key at [https://cuecue.cn/hub/api-key](https://cuecue.cn/hub/api-key), then set it as an environment variable:
 
 ```bash
 export CUE_API_KEY=sk...

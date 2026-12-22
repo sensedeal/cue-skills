@@ -195,5 +195,35 @@ class TestRecurringRequests(unittest.TestCase):
             self.assertNotIn(retired, guide)
 
 
+class TestUnifiedChannels(unittest.TestCase):
+    def test_one_connection_and_no_implicit_charge(self):
+        instructions = SKILL.read_text(encoding="utf-8").split("## Check the host")[0]
+        for marker in ("tools/list", "cue_ask", "cue_search", "cue_research", "cue_reader",
+                       "cue_task", "task_id", "after_task_id", "read-only",
+                       "Check spending authorization", "Never submit the same work through two paths",
+                       "Never send a local path", "clarify: true", "buddy_name"):
+            self.assertIn(marker, instructions)
+        self.assertNotIn("mcp-catalog", instructions)
+
+    def test_api_examples_are_one_shot(self):
+        import json
+        guide = (SKILL.parent / "references/api.md").read_text(encoding="utf-8")
+        bodies = [json.loads(raw) for raw in re.findall(r"`(\{.*?\})`", guide) if raw.startswith('{"')]
+        self.assertEqual([b.get("kind") for b in bodies], [None, "search", "research", "reader"])
+        for body in bodies[:3]:
+            self.assertEqual(set(body["input"]), {"query"})
+        self.assertTrue(bodies[3]["input"]["source"]["url"].startswith("https://"))
+        for marker in ("Idempotency-Key", "GET /tasks/{id}", "GET /tasks/{id}/billing", "GET /credits/balance"):
+            self.assertIn(marker, guide)
+        for retired in ("schedules", "/batches", "sentinel-link", "/chat/stream"):
+            self.assertNotIn(retired, guide)
+
+    def test_automatic_followup_uses_the_resolved_command(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Follow the original task")[1]
+        for kind in ("search", "research"):
+            self.assertIn(f"cue {kind} --task <ID> --json", guide)
+        self.assertIn("resolved_kind", guide)
+
+
 if __name__ == "__main__":
     unittest.main()

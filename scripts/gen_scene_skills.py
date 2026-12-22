@@ -49,6 +49,16 @@ def existing_scene_dirs(base: str) -> set:
 
 
 
+SCENE_RUN = """## 用 Cue 生成一份报告
+
+1. 先确认本次需求确实是深度调研。只查一个数据时用 `cue_search` 或 `cue search`，不启动本场景。已有任务先续查。定时需求由站内或外部 Agent 管理。
+2. 按场景整理用户的问题。上面的搭子仅为示例。用户点名时保留完整名称。需要推荐时可从 `GET https://cuecue.cn/api/playbook` 查看当前场景的搭子标题和目标，匹配不唯一时请用户选择。找不到指定搭子时先说明，不擅自替换。无需模板时直接调研。
+3. 调研可能消耗积分。Agent 在提交前核实授权，用户已明确同意时不重复询问。只有用户明确希望先澄清时才澄清。需要同时使用搭子时，先在对话中问清。
+4. 沿用已接入的一种方式，只提交一次。统一 MCP 先看 `tools/list`，使用 `cue_research` 传 `query`，指定搭子时加 `buddy_name`。CLI 先看 `cue research --help`，执行 `cue research "<问题>" --json`，指定搭子时加 `--buddy "<完整名称>"`。将用户输入作为独立参数传入。若没有相应能力，引导使用 `cue-cli` Skill，勿自行安装、克隆仓库或改用其他通道重试。
+5. 保存原任务号。断线后用 `cue_task` 或 `cue research --task <ID> --json` 续查。状态不明时不要重发。交付报告和来源，按原账说明实扣或待结算。缺失内容如实说明，不编造数据。
+"""
+
+
 def normalize_skill_md(md: str) -> str:
     """Patch known-stale strings until the Cue backend skill template is updated.
 
@@ -56,6 +66,10 @@ def normalize_skill_md(md: str) -> str:
     These replacements keep regenerated snapshots aligned with repo docs (#105/#107/#111)
     when the backend still emits older copy.
     """
+    # Keep scene names and examples from the service. Replace only its legacy runner instructions.
+    intro, marker, _ = md.partition("## 准备 Cue runner（首次用时，幂等）")
+    if marker:
+        return intro.rstrip() + "\n\n" + SCENE_RUN
     md = md.replace(
         "新账号送免费积分（注册 50 + 每天 10），可先免费试。",
         "新账号赠送积分（注册 500 + 每天 10），可先用赠送额度试。",

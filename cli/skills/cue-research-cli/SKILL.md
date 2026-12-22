@@ -1,10 +1,12 @@
 ---
 name: cue-research-cli
-description: Cue 深度研究 CLI（@cueai/cue-cli，命令 cue）使用说明。用于行业/公司/人物/政策/合规类深度调研：一句话发起多智能体研究，输出带来源的 Markdown 报告，可落盘、可续接会话追问、可指定搭子模板。涉及「深度调研」「尽调」「行研」「公司研究」「竞品对比」「政策跟踪」「人物核查」等需要多源检索与交叉验证的场景时使用。
+description: 仅用于已有 WorkBuddy 1.1.0 旧版 Cue 连接器。新版统一接入使用 cue-cli。
 version: "1.1.0"
 ---
 
 # Cue 调研搭子（cue CLI）
+
+> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。先核对版本，发现 2.x 时停止旧流程。勿替换宿主管理的 CLI，勿在其他通道重发原任务。
 
 `cue`（npm 包 `@cueai/cue-cli`）是 Cue（cuecue.cn）多智能体深度研究的本地命令行桥梁。WorkBuddy 负责安装与登录态调度，本 Skill 只负责「拿到命令后怎么调」。
 
@@ -25,10 +27,10 @@ version: "1.1.0"
 
 ## 二、前置条件
 
-1. CLI 由 WorkBuddy 通过 `npm install -g @cueai/cue-cli` 安装（Node ≥ 20.12，由 WorkBuddy 托管运行时）；
+1. CLI 由 WorkBuddy 管理，先用 `cue --version` 核实是 1.1.0（Node ≥ 20.12，由 WorkBuddy 托管运行时）；
 2. 登录态：`cue auth status`（Windows 为 `cue.cmd auth status`）输出「已登录」才算可用，退出码 0=已登录 / 2=未登录；
 3. 未登录时引导用户在连接器面板点「连接」：`cue auth login` 会打印 https:// 授权 URL，由 WorkBuddy 打开浏览器完成设备码授权；
-4. **浏览器授权暂不可用时的退路**：若 `cue auth login` 明确提示「服务端尚未开放设备码授权」，改用用户自填 Key —— 到 https://cuecue.cn/api-key 创建 key，然后 `cue auth login --api-key <key>`，或设 `export CUE_API_KEY=sk-...` 后重跑。**看到该提示时直接走这条退路，不要反复重试 `auth login`**；
+4. 若设备授权暂不可用，提示用户在 https://cuecue.cn/hub/api-key 管理 Key，并在宿主的安全配置中设置 `CUE_API_KEY`。不要在聊天或命令行传入密钥。
 5. 排障先看 `cue doctor`（输出 JSON：node 版本、配置文件、脱敏 key、API 连通性）。
 
 > **登录态是怎么维持的**：设备码换来的访问令牌 1 小时过期，但 CLI 会在任何 API 调用
@@ -97,6 +99,6 @@ cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/
 
 ## 八、纪律
 
-- 不在命令行、日志或回复里输出 API Key；非必要不用 `--api-key`（会进进程列表）；
+- 不在命令行、日志或回复里输出 API Key；不用 `--api-key`（会进进程列表）；
 - 报告结论以 Cue 返回的正文与来源为准，缺失部分标注「未检索到」，**不要补写未经验证的数据**；
 - 需要用户决策的高风险动作（对外发送、下单、删除）先确认；研究本身只读取公开信息与用户自有数据。
