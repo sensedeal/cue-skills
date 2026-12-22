@@ -10,6 +10,14 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1] / "SKILL.md"
 
 
+class TestRouting(unittest.TestCase):
+    def test_route_and_confirmation_boundaries(self):
+        instructions = SKILL.read_text(encoding="utf-8").split("## Choose the command")[1].split("## ")[0]
+        for marker in ("数据快查", "深度调研", "内容解析", "resolved_kind", "auto_route_disabled",
+                       "cue --help", "wait for plan approval", "Never submit both modes"):
+            self.assertIn(marker, instructions)
+
+
 class TestInstallation(unittest.TestCase):
     def test_install_uses_published_version_without_waiting_for_hub(self):
         guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]

@@ -18,6 +18,8 @@ Run `cue --version` in the same host that will run the task. This guide uses the
 
 ## Choose the command
 
+In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内容解析 for `reader`. Keep explicit choices fixed. For an unqualified question, check `cue --help` for the plain question form. When supported, pass the original question as one argument with `--json` and no subcommand. Verify that `resolved_kind` is `search` or `research` and matches `kind`. On disagreement, preserve the task ID and stop. On `auto_route_disabled`, explain the two explicit options and wait for a choice. Do not retry a different mode. For `research`, wait for plan approval before starting paid work. If the choice is unclear on an older version, ask which mode the user wants. Never submit both modes.
+
 | User intent | Invocation |
 | --- | --- |
 | Quick facts or data | `cue search <question> --json` |
@@ -29,7 +31,7 @@ Run `cue --version` in the same host that will run the task. This guide uses the
 
 Pass a question, URL, or file path as one argument through the host's argument interface. Keep the text out of generated shell code. Read the single JSON object on stdout and use stderr for diagnostics.
 
-Use Search for a quick data request even if multiple sources may be needed. Start Research only for an explicit research request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
+Use explicit Search when requested, even if multiple sources may be needed. For a routed research plan, use the same confirmation flow as explicit Research. Never turn a pending plan into a new request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
 ## Create an independent schedule
 
