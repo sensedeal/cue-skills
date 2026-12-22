@@ -12,8 +12,8 @@ Run Cue in the current host. Keep the user's original question or source and any
 
 Run `cue --version` in the same host that will run the task. This guide uses the 2.0.0 command and JSON contract. Use `cue <command> --help` for the capabilities actually installed.
 
-- If `cue` is missing or older, keep the original request and direct the user to the [Cue integration guide](https://cuecue.cn/hub). When it lists 2.0.0 as available, install or upgrade in place with `npm install -g @cueai/cue-cli@2.0.0` on Node.js 20.12 or later. After installation, rerun the version check in the host and continue the original request.
-- If the official release is still 1.x, report that the unified command is unavailable for this host. Use the older integrations only when the user specifically chooses that workflow.
+- If `cue` is missing or older than 2.0.0, keep the original request. On Node.js 20.12 or later, install or upgrade in place with `npm install -g @cueai/cue-cli@2.0.0`. Specify the version because an unversioned install may select 1.x. Run `cue --version` again in the same host before resuming the request.
+- If installation fails, report the error without exposing credentials. Use an older integration only when the user explicitly chooses it.
 - If the terminal sees the new version and the agent sees the old version, refresh the agent's terminal or check its PATH before making a request.
 
 ## Choose the command

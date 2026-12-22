@@ -10,6 +10,15 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parents[1] / "SKILL.md"
 
 
+class TestInstallation(unittest.TestCase):
+    def test_install_uses_published_version_without_waiting_for_hub(self):
+        guide = SKILL.read_text(encoding="utf-8").split("## Choose the command")[0]
+        self.assertIn("npm install -g @cueai/cue-cli@2.0.0", guide)
+        self.assertIn("cue --version", guide)
+        self.assertNotIn("cuecue.cn/hub", guide)
+        self.assertNotIn("official release is still 1.x", guide)
+
+
 class TestDeviceAuthorization(unittest.TestCase):
     def setUp(self):
         instructions = SKILL.read_text(encoding="utf-8")
