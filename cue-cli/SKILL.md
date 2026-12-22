@@ -18,7 +18,7 @@ Run `cue --version` in the same host that will run the task. This guide uses the
 
 ## Choose the command
 
-In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内容解析 for `reader`. Keep explicit choices fixed. For an unqualified question, check `cue --help` for the plain question form. When supported, pass the original question as one argument with `--json` and no subcommand. Verify that `resolved_kind` is `search` or `research` and matches `kind`. On disagreement, preserve the task ID and stop. On `auto_route_disabled`, explain the two explicit options and wait for a choice. Do not retry a different mode. For `research`, wait for plan approval before starting paid work. If the choice is unclear on an older version, ask which mode the user wants. Never submit both modes.
+In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内容解析 for `reader`. Keep explicit choices fixed. For an unqualified question, check `cue --help` for the plain question form. When supported, pass the original question as one argument with `--json` and no subcommand. Verify that `resolved_kind` is `search` or `research` and matches `kind`. On disagreement, preserve the task ID and stop. On `auto_route_disabled`, explain the two explicit options and wait for a choice. Do not retry a different mode. Automatic questions and explicit research run immediately by default. Before any paid submission, check spending authorization. Honor existing permission within its scope. If unclear, ask before submitting. Never submit a paid request as a preview. If the choice is unclear on an older version, ask which mode the user wants. Never submit both modes.
 
 | User intent | Invocation |
 | --- | --- |
@@ -31,7 +31,7 @@ In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内�
 
 Pass a question, URL, or file path as one argument through the host's argument interface. Keep the text out of generated shell code. Read the single JSON object on stdout and use stderr for diagnostics.
 
-Use explicit Search when requested, even if multiple sources may be needed. For a routed research plan, use the same confirmation flow as explicit Research. Never turn a pending plan into a new request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
+Use explicit Search when requested, even if multiple sources may be needed. Use the same authorization and clarification rules for routed and explicit research. Never turn a pending plan into a new request. Put a named template in the user's research question and let Cue resolve it. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
 ## Create an independent schedule
 
@@ -88,7 +88,13 @@ Listing Key metadata still requires device authorization. Only when the user ask
 
 The CLI owns credential storage. Never print a credential, ask the user to paste it, or pass it as a command argument.
 
-## Confirm a Research plan
+## Optional clarification and earlier plans
+
+Only when the user asks for clarification, check the installed help for `--clarify` and add it to the automatic question or one-time research command. If unsupported, clarify in conversation before submitting. On unified MCP, use `clarify: true` only when requested and supported. Clarification does not grant spending permission.
+
+For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
+
+For older tasks without a form, follow the plan flow below.
 
 When JSON output includes `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Use only the current choices. If they differ, explain what each would investigate in one short sentence. If none fits, let the user refine the question or stop. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
 
