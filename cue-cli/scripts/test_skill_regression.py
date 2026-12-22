@@ -98,7 +98,7 @@ class TestDeviceAuthorization(unittest.TestCase):
         for marker in (
             "one source per submission", "foreground", "local_detail_unavailable",
             "local_bridge_failed", "cleanup_pending", "result.text", "HTML tables",
-            "preview", "do not parse again",
+            "preview", "do not parse again", "omni.result_bundle.v1", "content.text", "grounding.value",
         ):
             with self.subTest(marker=marker):
                 self.assertIn(marker, instructions)
