@@ -6,7 +6,7 @@ version: "1.1.0"
 
 # Cue 调研搭子（cue CLI）
 
-> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。先核对版本，发现 2.x 时停止旧流程。勿替换宿主管理的 CLI，勿在其他通道重发原任务。
+> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。仅使用下面的定版入口，勿覆盖全局 CLI，勿在其他通道重发原任务。
 
 `cue`（npm 包 `@cueai/cue-cli`）是 Cue（cuecue.cn）多智能体深度研究的本地命令行桥梁。WorkBuddy 负责安装与登录态调度，本 Skill 只负责「拿到命令后怎么调」。
 
@@ -29,7 +29,7 @@ version: "1.1.0"
 
 ## 二、前置条件
 
-1. CLI 由 WorkBuddy 管理，先用 `cue --version` 核实是 1.1.0（Node ≥ 20.12，由 WorkBuddy 托管运行时）；
+1. WorkBuddy 使用 Node ≥ 20.12，在 npm 缓存中准备固定版本。每次将下文的 `cue` 简写展开为 `npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue`，Windows 只把末尾的 `cue` 改为 `cue.cmd`。先通过该入口执行 `--version`，确认返回 1.1.0。若缓存不可用或版本不符，返回连接器重新初始化，禁止回退到全局命令。
 2. 登录态：`cue auth status`（Windows 为 `cue.cmd auth status`）输出「已登录」才算可用，退出码 0=已登录 / 2=未登录；
 3. 未登录时引导用户在连接器面板点「连接」：`cue auth login` 会打印 https:// 授权 URL，由 WorkBuddy 打开浏览器完成设备码授权；
 4. 若设备授权暂不可用，提示用户在 https://cuecue.cn/hub/api-key 管理 Key，并在宿主的安全配置中设置 `CUE_API_KEY`。不要在聊天或命令行传入密钥。
@@ -52,7 +52,7 @@ version: "1.1.0"
 | `cue doctor` | 环境与连通性自检（JSON，无副作用） |
 | `cue auth login` / `status` / `logout` | 授权 / 查登录态 / 登出清凭证 |
 
-Windows 下命令名用 `cue.cmd`，参数完全一致。
+表中简写均使用上方定版入口。将问题和文件路径作为独立参数传递。
 
 ## 四、`cue research` 参数
 
@@ -71,7 +71,7 @@ Windows 下命令名用 `cue.cmd`，参数完全一致。
 **落盘（默认用法）**：
 
 ```bash
-cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/byd-hi4.md
+npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/byd-hi4.md
 ```
 
 **要结构化结果**（需同时拿到来源与时间线）：加 `--json`。
@@ -91,7 +91,7 @@ cue research "比亚迪 DM-i 与长城 Hi4 混动技术路线差异" -o reports/
 | 退出码 | 含义 | 处理 |
 |---|---|---|
 | 0 | 成功 | — |
-| 2 | 缺少/失效凭证（含 401、403） | 重新连接；`cue auth login` |
+| 2 | 缺少/失效凭证（含 401、403） | 在连接器面板重新连接 |
 | 3 | 入参错误（如纯数字 template_id） | 改参数后重试 |
 | 4 | 网络不可达 | 检查网络/代理/`--base-url` |
 | 5 | 超时 | 保存会话线索，先核对原会话，不要重新提交 |

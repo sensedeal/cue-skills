@@ -242,7 +242,7 @@ export async function login(opts: AuthOptions): Promise<number> {
  * **接受的代价**：服务端已撤销时，status 会**短暂报「已登录」**，直到下一次实际调用
  * 才暴露（那时 `research` 会 401，并触发一次静默刷新；刷新失败再提示重新登录）。
  *
- * ⚠️ 输出必须继续命中连接器包的 `statusMatch`（`已登录|logged in|loggedIn|authenticated`），
+ * ⚠️ 输出必须继续命中连接器包的 `statusMatch`（`已登录`），
  *    退出码仍为 0 / 2。
  */
 export async function status(opts: AuthOptions): Promise<number> {

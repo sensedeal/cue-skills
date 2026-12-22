@@ -83,6 +83,8 @@ The CLI owns credential storage. Never print a credential, ask the user to paste
 
 Only when the user asks for clarification, check the installed help for `--clarify` and use it only with an explicit one-time research command. On MCP request `clarify: true` only for explicit research. Plain questions and `cue_ask` do not accept clarification options. If unsupported, clarify in conversation before submitting. If the host cannot return answers on the original task, clarify in conversation before submitting. Clarification does not grant spending permission.
 
+If a CLI error includes an accepted task's `id` and verified `kind`, keep them. Restore the same account and use `cue <kind> --task <ID> --json` for search, research or reader. A failed read does not establish task failure or zero cost. Never resubmit to check progress.
+
 For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 
 Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.

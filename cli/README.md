@@ -1,6 +1,6 @@
 # @cueai/cue-cli
 
-> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。先核对版本，发现 2.x 时停止旧流程。勿替换宿主管理的 CLI，勿在其他通道重发原任务。
+> 仅适用于旧版 1.1.0 连接器。新版使用 cue-cli 或统一 Cue MCP。旧连接器通过 npm exec 单独调用 1.1.0，不替换终端中的 2.x。勿在其他通道重发原任务。
 
 Cue（[cuecue.cn](https://cuecue.cn)）深度研究的本地 CLI 桥梁。定位与 `@cueai/omni-reader-mcp` 一致：只做本地客户端，凭证自己管，命令可被 WorkBuddy 之类的宿主调度。
 
@@ -20,11 +20,11 @@ Cue（[cuecue.cn](https://cuecue.cn)）深度研究的本地 CLI 桥梁。定位
 
 ## 旧版环境安装
 
-仅用于独立的旧版验证环境，请勿覆盖现有 2.x 或宿主管理的版本。
+首次由连接器初始化固定版本，后续命令使用同一定版入口。文中的 `cue` 均为该入口的简写。
 
 ```bash
-npm install -g @cueai/cue-cli@1.1.0
-cue doctor
+npm exec --yes --package=@cueai/cue-cli@1.1.0 -- cue --version
+npm exec --prefer-offline --no --package=@cueai/cue-cli@1.1.0 -- cue doctor
 ```
 
 ## 认证
