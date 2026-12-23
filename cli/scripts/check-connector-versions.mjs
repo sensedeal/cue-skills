@@ -7,6 +7,7 @@ import { delimiter, join } from 'node:path';
 
 const manifest = JSON.parse(readFileSync(new URL('../connector/cli.json', import.meta.url)));
 const platform = process.platform;
+const terminalVersion = '2.0.2';
 const temp = mkdtempSync(join(tmpdir(), 'cue-connector-'));
 const env = {
   ...process.env, CUE_HOME: join(temp, 'profile'), npm_config_cache: join(temp, 'cache'),
@@ -22,17 +23,17 @@ function check(command, status, output) {
 }
 
 try {
-  check('npm install --no-save @cueai/cue-cli@2.0.0', 0);
+  check(`npm install --no-save @cueai/cue-cli@${terminalVersion}`, 0);
   const pathKey = Object.keys(env).find(k => k.toLowerCase() === 'path');
   env[pathKey] = join(temp, 'node_modules', '.bin') + delimiter + env[pathKey];
-  check('cue --version', 0, '2.0.0');
+  check('cue --version', 0, terminalVersion);
   check(manifest.init[platform], 0, '1.1.0');
   env.npm_config_offline = 'true';
   check(manifest.versionCheck.command[platform], 0, '1.1.0');
   const status = check(manifest.status[platform], 2);
   assert.doesNotMatch(status, new RegExp(manifest.statusMatch));
-  check('cue --version', 0, '2.0.0');
-  console.log(platform, 'connector 1.1.0 and terminal 2.0.0 verified');
+  check('cue --version', 0, terminalVersion);
+  console.log(platform, 'connector 1.1.0 and terminal', terminalVersion, 'verified');
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
