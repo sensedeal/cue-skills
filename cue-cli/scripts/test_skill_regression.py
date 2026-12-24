@@ -206,6 +206,7 @@ class TestUnifiedChannels(unittest.TestCase):
                        "Never send a local path", "clarify: true", "buddy_name"):
             self.assertIn(marker, instructions)
         self.assertNotIn("mcp-catalog", instructions)
+        self.assertNotIn('action: "prepare"', instructions)
 
     def test_mcp_resume_keeps_one_operation(self):
         section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
