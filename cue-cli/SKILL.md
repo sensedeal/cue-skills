@@ -26,7 +26,7 @@ For a new connection use the official Streamable HTTP endpoint `https://mcp.cuec
 | Parse a public HTTPS URL | `cue_reader` with `url`. Only include options the live schema accepts. Never send a local path as a URL. |
 | Resume | `cue_task` with `task_id` set to the original response’s `id`. Reject a mismatched response ID or kind. |
 
-Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If the schema requires `action: "prepare"`, include it only for this interaction. Answer using the original task and advertised confirmation schema. If continuation is unavailable, clarify in chat before starting. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
+Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. Otherwise submit the answers using the original task and advertised confirmation schema. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
 
 Read `structuredContent` when present. Check `isError` before treating a response as a task. Save the returned `id`. For `submission_unconfirmed` or a lost response, use `cue_task` if the ID is known. Otherwise recover only the original operation, with the same verified host key and input or the documented keyless retry with identical input and unchanged continuation. If recovery is uncertain, stop. Never generate a new key to recover work.
 
