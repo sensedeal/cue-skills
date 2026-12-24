@@ -10,7 +10,7 @@ The catalog returns everything an agent needs to connect: per live domain, a `ro
 
 ## Credential rules
 
-- The data MCP services use the same `CUE_API_KEY` as the rest of Cue (the `/hub/mcp` page documents the same Bearer key).
+- The data MCP services use the same `CUE_API_KEY` as the rest of Cue.
 - Never paste the key into chat, command arguments, skill files, logs, or generated JSON. Configure it through the agent's secure environment or local secret facility. If a key has appeared in chat, rotate it before continuing.
 - The agent never obtains, stores, or transmits the key itself; it only directs the user to configure it.
 
