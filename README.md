@@ -12,7 +12,7 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 
 Choose your host. Omit `-g` for the current project. Installing the Skill does not install the CLI or sign you in.
 
-- Already connected to unified Cue MCP? Use the tools your host exposes without installing a CLI. See [MCP setup](https://cuecue.cn/hub/cli#mcp) for Streamable HTTP clients.
+- Already connected to unified Cue MCP? Use the tools your host exposes without installing a CLI. See [MCP setup](https://cuecue.cn/hub#mcp) for Streamable HTTP clients.
 - For terminal use, choose [Cue CLI](https://github.com/sensedeal/cue-cli) 2.x. The agent checks version and available commands and asks before installation or upgrades. Keep your existing API Key or run `cue login`.
 - For an existing server integration see [API requests and recovery](cue-cli/references/api.md). Use one connection per task.
 

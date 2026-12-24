@@ -12,7 +12,7 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 
 选择正在使用的宿主。只在当前项目使用可去掉 `-g`。安装技能不会安装 CLI，也不会自动登录。
 
-- 已连接统一 Cue MCP 时直接使用宿主提供的工具。无需再装 CLI。支持 Streamable HTTP 的宿主可参考[集成中心](https://cuecue.cn/hub/cli#mcp)，可用工具以当前连接为准。
+- 已连接统一 Cue MCP 时直接使用宿主提供的工具。无需再装 CLI。支持 Streamable HTTP 的宿主可参考[集成中心](https://cuecue.cn/hub#mcp)，可用工具以当前连接为准。
 - 想在终端运行时，使用 [Cue CLI](https://github.com/sensedeal/cue-cli) 2.x。Agent 先检查版本和命令，征得同意后再安装或升级。已有 API Key 可继续使用，也可运行 `cue login`。
 - 已有服务端集成可查阅 [API 请求与恢复](cue-cli/references/api.md)。同一个任务只走一个入口。
 
