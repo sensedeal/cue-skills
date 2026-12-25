@@ -1,6 +1,5 @@
 {
   "name": "cue-omni-parser",
-  "version": "1.2.3",
   "description": "支持 PDF、Office 文档、图片、扫描件、音视频、网页、代码及压缩包的高精度解析：复杂表格与模糊扫描件可精准还原，视频免下载、链接直出，输出 Markdown 或 JSON，可在 Agent 或业务流程中批量调用。",
   "extensions": {
     "com.doubao": {
@@ -29,5 +28,7 @@
         }
       }
     }
-  }
+  },
+  "version": "1.2.3",
+  "id": "7706062984803601410"
 }

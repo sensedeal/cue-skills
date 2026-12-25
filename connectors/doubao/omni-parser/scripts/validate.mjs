@@ -285,7 +285,8 @@ for (const dir of skillDirs) {
     else if (cpLen(metadata.display_name) > 128) err(`${label}: metadata.display_name exceeds 128 characters`);
     if (!isNonEmpty(metadata.display_description)) err(`${label}: metadata.display_description is required`);
     else if (cpLen(metadata.display_description) > 1024) err(`${label}: metadata.display_description exceeds 1024 characters`);
-    if (metadata.icon !== undefined) checkIcon(metadata.icon, path.join(skillsDir, dir), `${label} metadata.icon`);
+    if (!isNonEmpty(metadata.icon)) err(`${label}: metadata.icon is required`);
+    else checkIcon(metadata.icon, path.join(skillsDir, dir), `${label} metadata.icon`);
   }
   for (const m of fm.body.matchAll(/\]\(([^)]+)\)/g)) {
     const ref = m[1].trim();

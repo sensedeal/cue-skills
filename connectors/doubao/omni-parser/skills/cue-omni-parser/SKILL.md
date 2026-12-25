@@ -4,6 +4,7 @@ description: "用 Cue 全能解析助手把公网网页或在线文档解析成 
 metadata:
   display_name: "Cue 全能解析"
   display_description: "把公网链接解析为 Markdown、带来源定位的正文或检索分块，供摘要、引用核查与 RAG 使用。"
+  icon: "./assets/icon.png"
 ---
 
 # Cue 全能解析助手（cue-omni-parser）

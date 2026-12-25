@@ -196,9 +196,39 @@ const tl = await request(mcpUrl, {
   headers: { ...authHeaders, ...(sessionId ? { 'Mcp-Session-Id': sessionId } : {}) },
   body: rpc(2, 'tools/list', {}),
 });
-const tools = (tl.json?.result?.tools || []).map((t) => t.name);
+const rawTools = tl.json?.result?.tools || [];
+const tools = rawTools.map((t) => t.name);
 if (tl.res.status !== 200 || tools.length === 0) die(`tools/list -> ${tl.res.status}, ${tools.length} tools: ${tl.text.slice(0, 200)}`);
 ok(`tools/list returned ${tools.length}: ${tools.join(', ')}`);
+if (process.env.CUE_OAUTH_DUMP_TOOLS) {
+  const out = path.resolve(process.env.CUE_OAUTH_DUMP_TOOLS);
+  fs.writeFileSync(out, JSON.stringify(rawTools, null, 2));
+  ok(`raw tools/list written to ${out}`);
+}
+
+// Doubao client parses tools/list with a restricted JSON-Schema reader
+// (integration guide §1.4): $defs / definitions / $ref and array-valued
+// `type` break the whole tool. Flag them before upload, not after rejection.
+{
+  const issues = [];
+  const walk = (node, at) => {
+    if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${at}[${i}]`));
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node.type)) issues.push(`${at}.type is an array ${JSON.stringify(node.type)}`);
+    for (const k of ['$ref', '$defs', 'definitions']) if (node[k]) issues.push(`${at}.${k} present`);
+    for (const [k, v] of Object.entries(node)) walk(v, `${at}.${k}`);
+  };
+  for (const t of rawTools) {
+    walk(t.inputSchema, `${t.name}.inputSchema`);
+    if (t.outputSchema) walk(t.outputSchema, `${t.name}.outputSchema`);
+  }
+  if (issues.length) {
+    console.log(`  WARN  ${issues.length} schema construct(s) unsupported by Doubao (§1.4):`);
+    for (const i of issues.slice(0, 20)) console.log(`        - ${i}`);
+  } else {
+    ok('tool schemas are inline-only (no $ref/$defs, no array type) - §1.4 compatible');
+  }
+}
 const skill = fs.readFileSync(path.join(ROOT, 'skills', 'cue-omni-parser', 'SKILL.md'), 'utf8');
 const documented = [...skill.matchAll(/^### `([a-z_]+)`/gm)].map((m) => m[1]);
 const missing = documented.filter((d) => !tools.includes(d));
