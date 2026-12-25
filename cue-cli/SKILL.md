@@ -20,6 +20,8 @@ Check spending authorization before any potentially billable submission, includi
 
 ### Unified Cue MCP
 
+For setup alone, use read-only checks. Check which tools the current session actually loaded. A direct HTTP response only verifies the endpoint. If needed, suggest refreshing the connection or starting a new session. Never execute paid examples to verify setup.
+
 For a new connection use the official Streamable HTTP endpoint `https://mcp.cuecue.cn/api/cue/mcp`. Use the host's live `tools/list` and input schemas. Keep existing OAuth, OneKey or API Key authentication in the connector. Never put credentials, account identifiers or order details in tool arguments. When only `cue_task` is available, the connection is read-only. Offer status lookup only. If a tool is missing, explain the limitation before choosing another route.
 
 | Intent | Tool and arguments |
@@ -28,13 +30,14 @@ For a new connection use the official Streamable HTTP endpoint `https://mcp.cuec
 | Explicit data lookup | `cue_search` with `query`. Stay in quick search even for partial results. |
 | Explicit deep research | `cue_research` with `query`. Use the advertised direct start form. An optional `buddy_name` must be an exact name. Never drop a requested buddy to fit an older schema. |
 | Parse a public HTTPS URL | `cue_reader` with `url`. Only include options the live schema accepts. Never send a local path as a URL. |
+| Check balance | Use `cue_credit` with no arguments when advertised. |
 | Resume | `cue_task` with `task_id` set to the original response’s `id`. Reject a mismatched response ID or kind. |
 
 Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. Otherwise submit the answers using the original task and advertised confirmation schema. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
 
 Read `structuredContent` when present. Check `isError` before treating a response as a task. Save the returned `id`. For `submission_unconfirmed` or a lost response, use `cue_task` if the ID is known. Otherwise recover only the original operation, with the same verified host key and input or the documented keyless retry with identical input and unchanged continuation. If recovery is uncertain, stop. Never generate a new key to recover work.
 
-On `replayed: true`, identify the result as an earlier run. Report its original timestamp and sources. Never describe it as a live quote. Only for a user-requested fresh run of the **same input** after a terminal result, use the prior `after_task_id` when advertised. Never combine it with a stable operation key or use it to poll.
+Without a stable operation key, identical inputs can match across sessions. On `replayed: true`, identify the result and billing as an earlier run. An expired result does not justify an automatic paid retry. Report its original timestamp and sources. Never describe it as a live quote. Only for a user-requested fresh run of the **same input** after a terminal result, use the prior `after_task_id` when advertised. Never substitute a REST task ID. Never combine it with a stable operation key or use it to poll.
 
 For direct API requests read [the task contract](references/api.md). Otherwise skip the API instructions.
 
@@ -144,7 +147,7 @@ Check status before reading results, including on nonzero CLI exits. Treat retri
 
 For Search, keep the reporting period, units, source links and publication dates with the facts they support. Distinguish a service error from a successful query with no matches. In either case, do not switch to Research automatically.
 
-For Search and Research only, if `result.type` is absent on an older snapshot, use the matching task `kind` and its expected payload. Search uses an answer, sources, and outcome. Research uses a report with readable content and sources. If delivery has expired, report that the original result is unavailable.
+For Search and Research only, if `result.type` is absent on an older snapshot, use the matching task `kind` and its expected payload. Search uses an answer, sources, and outcome. Research uses a report with readable content and sources. If `result.sources` is empty, check `result.report.sources`. If delivery has expired, report that the original result is unavailable.
 
 When `result.document` is present, check that its `mode` is `quick_answer` for Search or `deep_research` for Research. A mismatch is a delivery error. Use the returned `materials.summary` and `materials.groups` for selected excerpts. A summary alone can be valid. For `PARTIAL_COMPLETED`, include the relevant `gaps`. Never start another task to fill a missing field.
 

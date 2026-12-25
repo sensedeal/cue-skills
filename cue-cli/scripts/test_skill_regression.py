@@ -218,7 +218,8 @@ class TestUnifiedChannels(unittest.TestCase):
     def test_mcp_resume_keeps_one_operation(self):
         section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
         for marker in ("structuredContent", "isError", "submission_unconfirmed", "replayed: true",
-                       "original timestamp", "terminal result", "Never combine it with a stable operation key",
+                       "original timestamp", "terminal result", "Never substitute a REST task ID",
+                       "Never execute paid examples", "cue_credit", "across sessions", "Never combine it with a stable operation key",
                        "Save the returned `id`", "Reject a mismatched response ID"):
             self.assertIn(marker, section)
 
