@@ -10,7 +10,11 @@ Use Cue in the current host. Keep the user's original question or source and any
 
 ## Use one connection
 
-Keep the user's chosen connection. For existing work, stay on its original account, tenant, channel and task. Otherwise use an available unified Cue connection. If Cue MCP is already connected, do not require a shell, CLI install or a second login. For a shell workflow use the CLI below. Only use direct HTTP when requested or already integrated. Never submit the same work through two paths.
+Keep the user's chosen connection. For existing work, stay on its original account, tenant, channel and task. Never submit the same work through two paths.
+
+For new work in WorkBuddy with terminal access, prefer Cue CLI 2.x when available. Check `cue --version` in WorkBuddy's own terminal. For a user-selected local file, use `cue reader <path> --json` with the built-in Bridge on the machine holding the file. If WorkBuddy cannot read the attachment, ask for an accessible file or path. Never pass a local path to remote MCP.
+
+If only unified Cue MCP is connected, use it for supported tasks without requiring CLI installation or another login. Keep connector credentials in the connector. For other hosts use the available connection. Only use direct HTTP when requested or already integrated. Once submitted, never switch connections to retry.
 
 Check spending authorization before any potentially billable submission, including automatic routing and parsing. If already granted for this scope, proceed without asking again. Otherwise explain the possible cost and ask once in the conversation. Login and clarification do not grant spending permission. Never submit to estimate cost.
 

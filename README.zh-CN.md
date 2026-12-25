@@ -12,6 +12,8 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 
 选择正在使用的宿主。只在当前项目使用可去掉 `-g`。安装技能不会安装 CLI，也不会自动登录。
 
+**WorkBuddy 用户**在能运行终端命令时，建议优先使用 Cue CLI。先在 WorkBuddy 终端运行 `cue --version` 检查版本。CLI 2.x 内置 Bridge，可用 `cue reader "/路径/年报.pdf"` 上传并解析你指定的本地文件，无需另装 Bridge。如果只接入了统一 Cue MCP，可直接快查、调研或解析公开链接。本地路径不能传给远程连接器。
+
 - 已连接统一 Cue MCP 时直接使用宿主提供的工具。无需再装 CLI。支持 Streamable HTTP 的宿主可参考[集成中心](https://cuecue.cn/hub#mcp)，可用工具以当前连接为准。
 - 想在终端运行时，使用 [Cue CLI](https://github.com/sensedeal/cue-cli) 2.x。Agent 先检查版本和命令，征得同意后再安装或升级。已有 API Key 可继续使用，也可运行 `cue login`。
 - 已有服务端集成可查阅 [API 请求与恢复](cue-cli/references/api.md)。同一个任务只走一个入口。

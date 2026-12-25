@@ -12,6 +12,8 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 
 Choose your host. Omit `-g` for the current project. Installing the Skill does not install the CLI or sign you in.
 
+**In WorkBuddy**, prefer Cue CLI when terminal commands are available. Run `cue --version` inside WorkBuddy to check. Cue CLI 2.x includes the Bridge, so `cue reader "/path/to/report.pdf"` uploads and parses the local file you select without a separate installation. If only unified Cue MCP is connected, use it for search, research and public URLs. Never send local paths to the remote connector.
+
 - Already connected to unified Cue MCP? Use the tools your host exposes without installing a CLI. See [MCP setup](https://cuecue.cn/hub#mcp) for Streamable HTTP clients.
 - For terminal use, choose [Cue CLI](https://github.com/sensedeal/cue-cli) 2.x. The agent checks version and available commands and asks before installation or upgrades. Keep your existing API Key or run `cue login`.
 - For an existing server integration see [API requests and recovery](cue-cli/references/api.md). Use one connection per task.
