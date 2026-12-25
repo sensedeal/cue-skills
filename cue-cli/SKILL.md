@@ -22,6 +22,8 @@ Check spending authorization before any potentially billable submission, includi
 
 Check which tools the current session actually loaded. A direct HTTP response only verifies the endpoint. If needed, suggest refreshing the connection or starting a new session.
 
+If tools disappear after reconnecting, refresh tool discovery in the original session. If the host requires a new session, retain the original task reference through supported session history or handoff. Verify the connection before resuming. Never infer that the task stopped or submit it again because a tool is missing.
+
 For a new connection use the official Streamable HTTP endpoint `https://mcp.cuecue.cn/api/cue/mcp`. Use the host's live `tools/list` and input schemas. Keep existing OAuth, OneKey or API Key authentication in the connector. Never put credentials, account identifiers or order details in tool arguments. When only `cue_task` is available, the connection is read-only. Offer status lookup only. If a tool is missing, explain the limitation before choosing another route.
 
 | Intent | Tool and arguments |
@@ -33,7 +35,7 @@ For a new connection use the official Streamable HTTP endpoint `https://mcp.cuec
 | Check balance | Use `cue_credit` with no arguments when advertised. |
 | Resume | `cue_task` with `task_id` set to the original response’s `id`. Reject a mismatched response ID or kind. |
 
-Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. Otherwise submit the answers using the original task and advertised confirmation schema. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
+Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. For `needs_confirmation` on MCP, call `cue_research` again with `action: "confirm"`, the original `task_id`, `choice_id`, `plan_revision` and form `answers` when advertised. Omit `query`. No separate confirmation tool is needed. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
 
 Read `structuredContent` when present. Check `isError` before treating a response as a task. Save the returned `id`. For `submission_unconfirmed` or a lost response, use `cue_task` if the ID is known. Otherwise recover only the original operation, with the same verified host key and input or the documented keyless retry with identical input and unchanged continuation. If recovery is uncertain, stop. Never generate a new key to recover work.
 
@@ -94,7 +96,7 @@ Only when the user asks for clarification, check the installed help for `--clari
 
 If a CLI error includes an accepted task's `id` and verified `kind`, keep them. Restore the same account and use `cue <kind> --task <ID> --json` for search, research or reader. A failed read does not establish task failure or zero cost. Never resubmit to check progress.
 
-For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
+For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the top-level `interaction_id` copied verbatim from the CLI response (never construct it), the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 
 Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.
 
