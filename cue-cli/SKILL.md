@@ -20,7 +20,7 @@ Check spending authorization before any potentially billable submission, includi
 
 ### Unified Cue MCP
 
-For setup alone, use read-only checks. Check which tools the current session actually loaded. A direct HTTP response only verifies the endpoint. If needed, suggest refreshing the connection or starting a new session. Never execute paid examples to verify setup.
+Check which tools the current session actually loaded. A direct HTTP response only verifies the endpoint. If needed, suggest refreshing the connection or starting a new session.
 
 For a new connection use the official Streamable HTTP endpoint `https://mcp.cuecue.cn/api/cue/mcp`. Use the host's live `tools/list` and input schemas. Keep existing OAuth, OneKey or API Key authentication in the connector. Never put credentials, account identifiers or order details in tool arguments. When only `cue_task` is available, the connection is read-only. Offer status lookup only. If a tool is missing, explain the limitation before choosing another route.
 

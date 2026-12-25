@@ -219,7 +219,7 @@ class TestUnifiedChannels(unittest.TestCase):
         section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
         for marker in ("structuredContent", "isError", "submission_unconfirmed", "replayed: true",
                        "original timestamp", "terminal result", "Never substitute a REST task ID",
-                       "Never execute paid examples", "cue_credit", "across sessions", "Never combine it with a stable operation key",
+                       "current session actually loaded", "cue_credit", "across sessions", "Never combine it with a stable operation key",
                        "Save the returned `id`", "Reject a mismatched response ID"):
             self.assertIn(marker, section)
 
