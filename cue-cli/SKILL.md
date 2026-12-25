@@ -80,6 +80,8 @@ When a command returns `authorization_pending`, show the public verification lin
 
 Use the existing ordinary API Key for Search, single Research tasks, Reader URLs and approved local files, and balance checks without device authorization. Use the same account and tenant to check the original task and its billing. A `status: valid` response confirms credential validity. Each operation still requires the account's usual permissions.
 
+On `secure_store_unavailable`, stop automatic login retries. Explain that the CLI could not use its credential store. Suggest checking access in the same desktop session or configuring an existing `CUE_API_KEY` securely for the same account. Never ask for the key in chat.
+
 On `invalid_credentials`, stop and ask the user to check the configured credential and environment. If an older Reader returns `device_credentials_required` or the CLI returns `local_bridge_key_unsupported` or `local_bridge_file_unsupported`, explain the version limitation and preserve any existing task ID. For an incompatible Bridge, recommend upgrading the CLI when a compatible build is available. In either case, do not resubmit the task, switch accounts, or start another login automatically.
 
 Listing Key metadata still requires device authorization. Only when the user asks to list Keys, follow the CLI's device instructions. If an explicit Key takes precedence, suggest a separate shell without `CUE_API_KEY` and run `cue login --json` with the same Cue account. If login reuses a saved ordinary Key, `cue login keys --json` can start device authorization. Preserve the original configuration and show only the requested metadata.
@@ -127,6 +129,8 @@ For `local_detail_unavailable` or `local_bridge_failed`, preserve the task ID an
 When Cue gives a Reader result retention window, tell the user when to save or export the original output.
 
 ## Follow the original task
+
+If the host cannot wait for completion, a new automatic question can start with `cue "<question>" --no-wait --json` when advertised. This submits work and may consume credits. Save the returned ID and resolved kind before yielding.
 
 - For `preparing` or `running` on MCP, use `cue_task`. For CLI, use the original subcommand with `--task <ID> --json`. After an automatic question, use `cue search --task <ID> --json` or `cue research --task <ID> --json` according to the verified `resolved_kind`. Never send the question again to check progress. Never restart a task to obtain its result or bill.
 - If Cue CLI lost the server response before receiving a task ID, retry the original command only when the original pending submission is still available. Use the same host, configuration directory, endpoint, credential and input, including Reader detail and the unchanged file. Let the CLI reuse its saved key.
