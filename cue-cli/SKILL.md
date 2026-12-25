@@ -10,11 +10,19 @@ Use Cue in the current host. Keep the user's original question or source and any
 
 ## Use one connection
 
-Keep the user's chosen connection. For existing work, stay on its original account, tenant, channel and task. Otherwise use an available unified Cue connection. If Cue MCP is already connected, do not require a shell, CLI install or a second login. For a shell workflow use the CLI below. Only use direct HTTP when requested or already integrated. Never submit the same work through two paths.
+Keep the user's chosen connection. For existing work, stay on its original account, tenant, channel and task. Never submit the same work through two paths.
+
+For new work in WorkBuddy with terminal access, prefer Cue CLI 2.x when available. Check `cue --version` in WorkBuddy's own terminal. For a user-selected local file, use `cue reader <path> --json` with the built-in Bridge on the machine holding the file. If WorkBuddy cannot read the attachment, ask for an accessible file or path. Never pass a local path to remote MCP.
+
+If only unified Cue MCP is connected, use it for supported tasks without requiring CLI installation or another login. Keep connector credentials in the connector. For other hosts use the available connection. Only use direct HTTP when requested or already integrated. Once submitted, never switch connections to retry.
 
 Check spending authorization before any potentially billable submission, including automatic routing and parsing. If already granted for this scope, proceed without asking again. Otherwise explain the possible cost and ask once in the conversation. Login and clarification do not grant spending permission. Never submit to estimate cost.
 
 ### Unified Cue MCP
+
+Check which tools the current session actually loaded. A direct HTTP response only verifies the endpoint. If needed, suggest refreshing the connection or starting a new session.
+
+If tools disappear after reconnecting, refresh tool discovery in the original session. If the host requires a new session, retain the original task reference through supported session history or handoff. Verify the connection before resuming. Never infer that the task stopped or submit it again because a tool is missing.
 
 For a new connection use the official Streamable HTTP endpoint `https://mcp.cuecue.cn/api/cue/mcp`. Use the host's live `tools/list` and input schemas. Keep existing OAuth, OneKey or API Key authentication in the connector. Never put credentials, account identifiers or order details in tool arguments. When only `cue_task` is available, the connection is read-only. Offer status lookup only. If a tool is missing, explain the limitation before choosing another route.
 
@@ -24,13 +32,14 @@ For a new connection use the official Streamable HTTP endpoint `https://mcp.cuec
 | Explicit data lookup | `cue_search` with `query`. Stay in quick search even for partial results. |
 | Explicit deep research | `cue_research` with `query`. Use the advertised direct start form. An optional `buddy_name` must be an exact name. Never drop a requested buddy to fit an older schema. |
 | Parse a public HTTPS URL | `cue_reader` with `url`. Only include options the live schema accepts. Never send a local path as a URL. |
+| Check balance | Use `cue_credit` with no arguments when advertised. |
 | Resume | `cue_task` with `task_id` set to the original response’s `id`. Reject a mismatched response ID or kind. |
 
-Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. Otherwise submit the answers using the original task and advertised confirmation schema. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
+Only request clarification when explicitly asked, using `clarify: true` on research without a buddy. If clarification or continuation is unavailable, clarify in chat before starting. For `needs_confirmation` on MCP, call `cue_research` again with `action: "confirm"`, the original `task_id`, `choice_id`, `plan_revision` and form `answers` when advertised. Omit `query`. No separate confirmation tool is needed. For a local file use the host's supported upload or offer the CLI on the machine holding the file. Never publish a file to obtain a URL.
 
 Read `structuredContent` when present. Check `isError` before treating a response as a task. Save the returned `id`. For `submission_unconfirmed` or a lost response, use `cue_task` if the ID is known. Otherwise recover only the original operation, with the same verified host key and input or the documented keyless retry with identical input and unchanged continuation. If recovery is uncertain, stop. Never generate a new key to recover work.
 
-On `replayed: true`, identify the result as an earlier run. Report its original timestamp and sources. Never describe it as a live quote. Only for a user-requested fresh run of the **same input** after a terminal result, use the prior `after_task_id` when advertised. Never combine it with a stable operation key or use it to poll.
+Without a stable operation key, identical inputs can match across sessions. On `replayed: true`, identify the result and billing as an earlier run. An expired result does not justify an automatic paid retry. Report its original timestamp and sources. Never describe it as a live quote. Only for a user-requested fresh run of the **same input** after a terminal result, use the prior `after_task_id` when advertised. Never substitute a REST task ID. Never combine it with a stable operation key or use it to poll.
 
 For direct API requests read [the task contract](references/api.md). Otherwise skip the API instructions.
 
@@ -73,6 +82,8 @@ When a command returns `authorization_pending`, show the public verification lin
 
 Use the existing ordinary API Key for Search, single Research tasks, Reader URLs and approved local files, and balance checks without device authorization. Use the same account and tenant to check the original task and its billing. A `status: valid` response confirms credential validity. Each operation still requires the account's usual permissions.
 
+On `secure_store_unavailable`, stop automatic login retries. Explain that the CLI could not use its credential store. Suggest checking access in the same desktop session or configuring an existing `CUE_API_KEY` securely for the same account. Never ask for the key in chat.
+
 On `invalid_credentials`, stop and ask the user to check the configured credential and environment. If an older Reader returns `device_credentials_required` or the CLI returns `local_bridge_key_unsupported` or `local_bridge_file_unsupported`, explain the version limitation and preserve any existing task ID. For an incompatible Bridge, recommend upgrading the CLI when a compatible build is available. In either case, do not resubmit the task, switch accounts, or start another login automatically.
 
 Listing Key metadata still requires device authorization. Only when the user asks to list Keys, follow the CLI's device instructions. If an explicit Key takes precedence, suggest a separate shell without `CUE_API_KEY` and run `cue login --json` with the same Cue account. If login reuses a saved ordinary Key, `cue login keys --json` can start device authorization. Preserve the original configuration and show only the requested metadata.
@@ -85,7 +96,7 @@ Only when the user asks for clarification, check the installed help for `--clari
 
 If a CLI error includes an accepted task's `id` and verified `kind`, keep them. Restore the same account and use `cue <kind> --task <ID> --json` for search, research or reader. A failed read does not establish task failure or zero cost. Never resubmit to check progress.
 
-For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the current `interaction_id`, the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
+For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the top-level `interaction_id` copied verbatim from the CLI response (never construct it), the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 
 Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.
 
@@ -121,6 +132,8 @@ When Cue gives a Reader result retention window, tell the user when to save or e
 
 ## Follow the original task
 
+If the host cannot wait for completion, a new automatic question can start with `cue "<question>" --no-wait --json` when advertised. This submits work and may consume credits. Save the returned ID and resolved kind before yielding.
+
 - For `preparing` or `running` on MCP, use `cue_task`. For CLI, use the original subcommand with `--task <ID> --json`. After an automatic question, use `cue search --task <ID> --json` or `cue research --task <ID> --json` according to the verified `resolved_kind`. Never send the question again to check progress. Never restart a task to obtain its result or bill.
 - If Cue CLI lost the server response before receiving a task ID, retry the original command only when the original pending submission is still available. Use the same host, configuration directory, endpoint, credential and input, including Reader detail and the unchanged file. Let the CLI reuse its saved key.
 - If the agent lost the CLI output, Cue may already have delivered the task ID and cleared its saved key. When delivery or local recovery is uncertain, do not automatically submit again. Look for the original task in session history. If it cannot be recovered, explain that a new attempt may consume additional credits and wait for the user's decision.
@@ -140,7 +153,7 @@ Check status before reading results, including on nonzero CLI exits. Treat retri
 
 For Search, keep the reporting period, units, source links and publication dates with the facts they support. Distinguish a service error from a successful query with no matches. In either case, do not switch to Research automatically.
 
-For Search and Research only, if `result.type` is absent on an older snapshot, use the matching task `kind` and its expected payload. Search uses an answer, sources, and outcome. Research uses a report with readable content and sources. If delivery has expired, report that the original result is unavailable.
+For Search and Research only, if `result.type` is absent on an older snapshot, use the matching task `kind` and its expected payload. Search uses an answer, sources, and outcome. Research uses a report with readable content and sources. If `result.sources` is empty, check `result.report.sources`. If delivery has expired, report that the original result is unavailable.
 
 When `result.document` is present, check that its `mode` is `quick_answer` for Search or `deep_research` for Research. A mismatch is a delivery error. Use the returned `materials.summary` and `materials.groups` for selected excerpts. A summary alone can be valid. For `PARTIAL_COMPLETED`, include the relevant `gaps`. Never start another task to fill a missing field.
 

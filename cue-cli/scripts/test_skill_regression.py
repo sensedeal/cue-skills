@@ -10,6 +10,13 @@ SKILL = Path(__file__).resolve().parents[1] / "SKILL.md"
 
 
 class TestRouting(unittest.TestCase):
+    def test_workbuddy_prefers_cli_for_new_tasks_only(self):
+        guide = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[0]
+        for marker in ("new work in WorkBuddy", "prefer Cue CLI 2.x", "built-in Bridge",
+                       "Never pass a local path to remote MCP", "original account, tenant, channel and task",
+                       "without requiring CLI installation", "never switch connections to retry"):
+            self.assertIn(marker, guide)
+
     def test_route_and_confirmation_boundaries(self):
         instructions = SKILL.read_text(encoding="utf-8").split("## Choose the command")[1].split("## ")[0]
         for marker in ("数据快查", "深度调研", "内容解析", "resolved_kind", "auto_route_disabled",
@@ -211,7 +218,8 @@ class TestUnifiedChannels(unittest.TestCase):
     def test_mcp_resume_keeps_one_operation(self):
         section = SKILL.read_text(encoding="utf-8").split("### Unified Cue MCP")[1].split("## Check")[0]
         for marker in ("structuredContent", "isError", "submission_unconfirmed", "replayed: true",
-                       "original timestamp", "terminal result", "Never combine it with a stable operation key",
+                       "original timestamp", "terminal result", "Never substitute a REST task ID",
+                       "current session actually loaded", "cue_credit", "across sessions", "Never combine it with a stable operation key",
                        "Save the returned `id`", "Reject a mismatched response ID"):
             self.assertIn(marker, section)
 
