@@ -223,6 +223,12 @@ class TestUnifiedChannels(unittest.TestCase):
                        "Save the returned `id`", "Reject a mismatched response ID"):
             self.assertIn(marker, section)
 
+    def test_connection_check_and_unsettled_costs(self):
+        guide = SKILL.read_text(encoding="utf-8")
+        for marker in ("enabled and trusted", "native tool discovery", "credits_charged_so_far",
+                       "never a final charge", "saved copy"):
+            self.assertIn(marker, guide)
+
     def test_reader_has_a_distinct_delivery_contract(self):
         guide = SKILL.read_text(encoding="utf-8").split("## Deliver a completed result")[1]
         row = next(line for line in guide.splitlines() if line.startswith("| `reader`"))
