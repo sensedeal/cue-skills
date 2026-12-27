@@ -42,7 +42,7 @@ npx skills add sensedeal/cue-skills --skill cue-cli -g
 | [**cue-omni-reader**](cue-omni-reader/) | 独立官方 MCP 连接及原操作恢复，不含自定义解析器 | v0.5.8 |
 | [**cue-data-mcp**](cue-data-mcp/) | 从旧分域连接迁移到数据快查 | v0.4.0 |
 
-[场景技能](playbook/README.zh-CN.md)按需选装。已有 [DSH 组合包](dsh/README.zh-CN.md)和 [WorkBuddy 1.1 连接器](cli/)保留兼容说明。请在原连接续查已提交的任务，避免重复扣费。
+[场景技能](playbook/README.zh-CN.md)按需选装；基于 Cue 的通用心技能合集（A 股披露分析、年报、公司研究、尽调清单等）见 [huhoo/cue-awesome](https://github.com/huhoo/cue-awesome)。已有 [DSH 组合包](dsh/README.zh-CN.md)和 [WorkBuddy 1.1 连接器](cli/)保留兼容说明。请在原连接续查已提交的任务，避免重复扣费。
 
 ## 贡献
 
