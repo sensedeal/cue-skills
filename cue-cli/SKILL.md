@@ -41,6 +41,34 @@ Read `structuredContent` when present. Check `isError` before treating a respons
 
 Without a stable operation key, identical inputs can match across sessions. On `replayed: true`, identify the result and billing as an earlier run. An expired result does not justify an automatic paid retry. Report its original timestamp and sources. Never describe it as a live quote. Only for a user-requested fresh run of the **same input** after a terminal result, use the prior `after_task_id` when advertised. Never substitute a REST task ID. Never combine it with a stable operation key or use it to poll.
 
+When the live schema supports it, request `output_format: "json"` on the first `cue_ask`, `cue_search` or `cue_research` call for a structured document. Read the original result through `cue_task` with only `task_id`. Polling cannot change the format. Never start again just to obtain JSON.
+
+Use the following MCP arguments in separate calls, never as a batch. Use the user's authorized question. Only when clarification is requested, use `start` with `cue_research`. For `needs_confirmation` with a form, show `confirmation.form.fields` and wait for actual answers. If the host drops answers or cannot display the current form, stop. Never interpret dropped fields or empty answers as permission to skip. Only on an explicit skip, omit `answers` and use `disposition: "proceed_best_effort"`.
+
+Here `task` is the pending MCP result with one approved choice. If the host returns only text, parse a complete success object once; on a tool error or damaged text, stop and read the saved ID. Example keys are illustrative. Copy the real field keys, not labels. Use text, one exact radio option and an array of exact checkbox selections, respectively.
+
+```js
+const start = { query: question, clarify: true, output_format: "json" };
+const userAnswers = { f0: "Example", f1: "2025", f2: ["Sales", "Margin"] };
+const confirm = {
+  action: "confirm", task_id: task.id,
+  plan_revision: task.confirmation.plan_revision,
+  choice_id: task.confirmation.choices[0].id, answers: userAnswers
+};
+```
+
+Send `confirm` to `cue_research` only after checking the task ID, the current form, user approval and spending permission. Do not default, infer or silently drop selected answers. For an earlier plan without a form, omit answers and disposition and keep the approved choice and original binding. Omit `query`, `clarify`, `buddy_name`, `output_format`, `after_task_id` and CLI interaction data from confirmation. The task keeps its original format. If confirmation delivery is uncertain, read `cue_task` with the original `task_id` first. Answering does not grant spending permission.
+
+For a new `cue_search`, use `original` alone. Keep the same input, including its requested format. Only when the prior operation is terminal, a fresh run is specifically authorized, and a predecessor is actually returned may you use `fresh` instead:
+
+```js
+const original = { query: question, output_format: "json" };
+if (!prior.after_task_id) throw new Error("Missing MCP predecessor; stop.");
+const fresh = { ...original, after_task_id: prior.after_task_id };
+```
+
+Without a returned marker or schema support, stop. On a known ID use `cue_task` for recovery, never `fresh`. Never infer it from `id`. To recover a lost fresh-run response without an ID, keep the same predecessor and input. Never advance the predecessor on retry. This marker is MCP-only. Do not put this field in CLI input, REST submissions or `cue_task`.
+
 For direct API requests read [the task contract](references/api.md). Otherwise skip the API instructions.
 
 ## Check the host (CLI only)
@@ -67,6 +95,8 @@ In Chinese, use 数据快查 for `search`, 深度调研 for `research`, and 内�
 | Check available credits or an existing task's charge | `cue credit --json` or `cue credit usage --task <ID> --json` |
 
 Pass a question, URL, or file path as one argument through the host's argument interface. Keep the text out of generated shell code. Read the single JSON object on stdout and use stderr for diagnostics.
+
+For a new question, Search or Research, `--json` also requests a structured document. For example, `cue search "$QUESTION" --json` starts a potentially paid lookup after authorization. It does not upgrade an existing result. For example, `cue search --task "$ID" --json` reads the original task. Use the verified kind. If a successful result lacks a document, use the original answer or report. Do not issue another submission to change format.
 
 Use explicit Search when requested, even if multiple sources may be needed. Never turn a pending plan into a new request. If the user names a buddy, check `cue research --help` for `--buddy` and pass the exact name as a separate argument. For MCP use `cue_research` with `buddy_name`. Do not combine a named buddy with clarification. Resolve any ambiguity in conversation before submitting. If the option is unavailable, offer upgrade guidance instead of silently running free-form research. Preserve the subject, time range, audience, and requested output. Never hard-code a template ID from a past run or ask the user to find one. If the user wants to create or edit a template, use the template authoring workflow (cue-buddy) when available. Running a report does not authorize changing its template.
 
@@ -98,17 +128,26 @@ If a CLI error includes an accepted task's `id` and verified `kind`, keep them. 
 
 For `needs_confirmation` with `confirmation.form`, present the questions and offered options. Send the answers on the original task using `cue research --json` on stdin. Include `action: "respond"`, the top-level `interaction_id` copied verbatim from the CLI response (never construct it), the returned `choice_id`, and `answers` keyed by each field's key. Use text for input, one exact option for radio, and a list of exact options for checkbox. Only for an explicit request to skip, omit answers and send `disposition: "proceed_best_effort"`. If interrupted, read the same task with `cue research --task <ID> --json`. Never resubmit the question.
 
-Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.
+On CLI, never treat `after_task_id` as an option. For example, let `task` be the JSON from `cue research --task "$ID" --json` for the current form. Use the top-level interaction and the sole offered choice’s `id`. Keep the interaction private. Adapt the keys and values to the actual fields and user answers. Even one checkbox selection needs an array.
 
-When JSON output includes `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Use only the current choices. If they differ, explain what each would investigate in one short sentence. If none fits, let the user refine the question or stop. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
-
-Pass one JSON object on stdin to `cue research --json` once the user selects a plan. For example, if the returned choice ID is `direct`:
-
-```json
-{"action":"respond","interaction_id":"interaction_example","choice_id":"direct"}
+```js
+const reply = {
+  action: "respond",
+  interaction_id: task.interaction_id,
+  choice_id: task.confirmation.choices[0].id,
+  answers: { f0: "Example", f1: "2025", f2: ["Sales", "Margin"] }
+};
 ```
 
-Send the real values supplied by the CLI. On expiry, stop and explain the status. Never replay an old preview or silently start a new task. A read using `--task` only retrieves status and never submits the choice. Keep machine references in session context so the user can confirm by label or number.
+After approval, send `JSON.stringify(reply)` on stdin to `cue research --json` under the same account. This may start paid work. If the offered values cannot be preserved, stop. Omit the question, `--task`, `--clarify`, `task_id`, `plan_revision`, `output_format` and `after_task_id`. If confirmation delivery is uncertain, read the original task before taking any further action.
+
+Only for an earlier task without a form, follow the plan flow below. Do not create previews for new tasks.
+
+For a choice-only preview in `needs_confirmation`, show each choice's label, scope, and credit information when Cue supplies it. Use only the current choices. If they differ, explain what each would investigate in one short sentence. If none fits, let the user refine the question or stop. Await the user's explicit choice. Keep the returned interaction ID and associate the selected label with its returned choice ID. Use the same host and credential as the original preview.
+
+Use the same stdin command with just `action: "respond"`, the original `interaction_id` and the selected `choice_id`. Omit answers and skip flags. A choice-only `--task` read cannot restore that interaction. If it is missing, stop. Do not guess the ID or create another preview.
+
+On expiry, stop and explain the status. Never replay an old preview or silently start a new task. Keep machine references in session context so the user can confirm by label or number.
 
 ## Handle a source file
 
