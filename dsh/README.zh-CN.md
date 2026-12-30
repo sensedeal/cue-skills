@@ -1,23 +1,28 @@
 # DSH 组合包
 
-> 这里记录已有 DSH 组合包。新接入优先使用 [统一 Cue MCP 或 CLI](../README.zh-CN.md)，无需逐个配置数据域。
-
 **中文** · [English](README.md)
 
-本目录存放 **DeepSeek Harness (DSH) 组合包(bundle)** —— 装入 DSH profile 后,把 Cue 的能力(或任意外部 MCP server)以原生工具形式暴露给 Harness 的小型组成包。
+## 新接入
 
-不要混淆本仓库的两类产物:
+仓库根目录只挂载一个[统一 Cue MCP](https://cuecue.cn/hub#mcp)。若当前会话已有可用连接，直接复用。否则在 DSH 的运行环境设置 `CUE_API_KEY`，不要把密钥发到聊天中。
 
-| 类型 | 位置 | 是什么 | 如何加载 |
-|---|---|---|---|
-| **Skill** | 顶层目录(`cue-omni-reader/`、`cue-buddy/`…) | 可被 agent 加载的*指令包*(`SKILL.md`) | agent 按需读 `SKILL.md` |
-| **DSH bundle** | `dsh/<name>/` | 一个组成包(`package.json` + `cordis.patch.yml`),负责**把 MCP server 接进来** | 在 DSH profile 里暴露为 `mcp__<server>__*` |
+在本仓库根目录临时试用，或将已审核的提交安装到指定配置中。两种方式选一种。
 
-bundle 声明 `dsh.bundle.patch`;`dsh plugin` 识别后会自动加入 profile 的 bundle 层栈。DSH 自己桥接 MCP server(`@deepseek-ai/dsh-mcp-client`),所以 bundle 很薄:只声明 server 行与其配置,不含解析器、协议驱动或 MCP client。
+```sh
+dsh web --patch ./cordis.patch.yml
+```
 
-> 安装、配置与排障见 [usage.md](usage.md)(EN)·[中文](usage.zh-CN.md)。
+```sh
+dsh plugin --profile web add "github:sensedeal/cue-skills#<commit>"
+```
 
-## 组合包列表
+把 `<commit>` 替换成实际提交号。重启后在新会话查看 Cue 工具。普通 API Key 应有 `cue_ask`、`cue_search`、`cue_research`、`cue_reader`、`cue_task`、`cue_credit`。先查余额验证连接，不必提交付费任务。
+
+公开 HTTPS 网址用 `cue_reader`。用户指定的本机文件请在文件所在设备运行 [Cue CLI](../cue-cli/SKILL.md)，例如 `cue reader "./报告.pdf"`。远程连接无法读取本地路径。
+
+## 已有连接
+
+升级根组合包会替换旧数据分组和独立解析入口。已有任务先在原连接续查，保留原配置和结果，避免重复提交。以下独立包供已有环境使用。
 
 | Bundle | 作用 | 包名 |
 |---|---|---|
@@ -27,27 +32,7 @@ bundle 声明 `dsh.bundle.patch`;`dsh plugin` 识别后会自动加入 profile �
 
 **Omni Reader** 接线包固定审校版 Bridge `@cueai/omni-reader-mcp@1.9.0`(永不用隐式 `latest`)。要固定其他审校版,改该 bundle 的 `cordis.patch.yml`(见其 `README.md`)。
 
-### 仓库根 bundle
-
-仓库根目录同样是一个 bundle([`../package.json`](../package.json) → [`../cordis.patch.yml`](../cordis.patch.yml)),用一条 `insert` 列表同时挂载 Omni Reader 那一行**和** Cue 的 15 个数据域。凡是"把仓库本身当作插件安装"的收录站——例如 [skillhub.cn](https://skillhub.cn/plugins)——校验的正是这个根清单,通过后才提供一键安装:
-
-```sh
-dsh plugin --profile web add github:sensedeal/cue-skills#<commit>
-```
-
-其中刻意不含 SSRF/同意护栏;上面按能力拆分的 bundle 仍可用于更窄的安装。
-
-## 安装与使用
-
-```sh
-# 装入 profile(自动加入 bundle 层栈;要求包可解析——已注册、git 或本地路径)
-dsh plugin --profile web add @cueai/dsh-omni-reader
-
-# 或一次性应用 patch(不打成包)
-dsh web --patch ./dsh/cue-omni-reader/cordis.patch.yml
-```
-
-重启后模型即见 `mcp__omni__*`;每个 bundle 的 `README.md` 里有前置(`CUE_API_KEY`、`OMNI_ALLOWED_ROOTS`)与安全说明。
+[旧版使用指南](usage.zh-CN.md)
 
 ## 新增一个 bundle
 

@@ -1,14 +1,16 @@
 # 使用 Cue 的 DSH 组合包 —— 指南与 FAQ
 
+> 以下仅适用于旧版独立组合包。新用户请按[统一接入指南](README.zh-CN.md)操作。
+
 **[English](usage.md)** · [中文](usage.zh-CN.md)
 
 三个可发布的 bundle,把 Cue 接入 DeepSeek Harness profile —— Omni Reader(解析/读取)、其加固护栏、Cue 的公开数据 MCP(金融/监管):
 
 | 包 | 作用 | 安装 |
 |---|---|---|
-| [`@cueai/dsh-omni-reader`](../cue-omni-reader) | 接入审校版 Omni Reader MCP server → 工具 `mcp__omni__*` | 必装 |
-| [`@cueai/dsh-omni-reader-guard`](../cue-omni-reader-guard) | 可选 `tools/pre-execute` 护栏(SSRF / 白名单 / 同意) | 可选,装在其上 |
-| [`@cueai/dsh-cue-data-mcp`](../cue-data-mcp) | 暴露 Cue 的公开数据 MCP 服务 → 工具 `mcp__cue_<domain>__*`(15 域 / ~104 工具) | 可选 |
+| [`@cueai/dsh-omni-reader`](./cue-omni-reader) | 接入审校版 Omni Reader MCP server → 工具 `mcp__omni__*` | 必装 |
+| [`@cueai/dsh-omni-reader-guard`](./cue-omni-reader-guard) | 可选 `tools/pre-execute` 护栏(SSRF / 白名单 / 同意) | 可选,装在其上 |
+| [`@cueai/dsh-cue-data-mcp`](./cue-data-mcp) | 暴露 Cue 的公开数据 MCP 服务 → 工具 `mcp__cue_<domain>__*`(15 域 / ~104 工具) | 可选 |
 
 ## 安装
 

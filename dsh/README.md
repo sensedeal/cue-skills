@@ -1,28 +1,28 @@
 # DSH bundles
 
-> These bundles support existing DSH profiles. For new connections use [unified Cue MCP or CLI](../README.md) without configuring individual data domains.
+**English** · [中文](README.zh-CN.md)
 
-**[English](README.md)** · [中文](README.zh-CN.md)
+## New connections
 
-This directory holds **DeepSeek Harness (DSH) bundles** — small composition
-packages that, when installed into a DSH profile, make a Cue capability (or any
-external MCP server) available to the Harness as native tools.
+The repository root registers one [unified Cue MCP server](https://cuecue.cn/hub#mcp). Reuse an existing working connection. Otherwise set `CUE_API_KEY` in the DSH environment and keep it out of chat.
 
-Do not confuse the two artifact kinds in this repo:
+Choose one method. Try the patch from the repository root for one run, or install a reviewed commit in a profile.
 
-| Kind | Location | What it is | How it loads |
-|---|---|---|---|
-| **Skill** | top-level dir (`cue-omni-reader/`, `cue-buddy/`…) | Agent-loadable *instructions* (`SKILL.md`) | agent reads `SKILL.md` on demand |
-| **DSH bundle** | `dsh/<name>/` | A composition package (`package.json` + `cordis.patch.yml`) that **wires an MCP server** | reveals tools as `mcp__<server>__*` in a DSH profile |
+```sh
+dsh web --patch ./cordis.patch.yml
+```
 
-A bundle declares `dsh.bundle.patch`; `dsh plugin` recognizes it and auto-joins
-the profile's bundle stack. DSH itself bridges the MCP server —
-`@deepseek-ai/dsh-mcp-client` — so a bundle is thin: it declares the server row
-and its config, and ships no parser, protocol driver, or MCP client.
+```sh
+dsh plugin --profile web add "github:sensedeal/cue-skills#<commit>"
+```
 
-> Setup, config, and troubleshooting: see [`usage.md`](usage.md) (EN) · [中文](usage.zh-CN.md).
+Replace `<commit>` with the commit hash. Restart and check the tools in a new session. An ordinary API key should show `cue_ask`, `cue_search`, `cue_research`, `cue_reader`, `cue_task` and `cue_credit`. Check the balance first without submitting a paid task.
 
-## Bundles
+Use `cue_reader` for public HTTPS URLs. For a user-selected local file, run [Cue CLI](../cue-cli/SKILL.md) on the device that holds the file, for example `cue reader "./report.pdf"`. The remote server cannot read local paths.
+
+## Existing connections
+
+Upgrading the root bundle replaces the grouped data servers and standalone reader. Finish existing tasks on their original connection and keep the old profile and results to avoid resubmission. These separate packages serve existing profiles.
 
 | Bundle | Purpose | Package |
 |---|---|---|
@@ -32,29 +32,7 @@ and its config, and ships no parser, protocol driver, or MCP client.
 
 The **Omni Reader** wiring bundle pins the audited Bridge `@cueai/omni-reader-mcp@1.9.0` (never an implicit `latest`). To pin another audited release, edit that bundle's `cordis.patch.yml` (see its `README.md`).
 
-### Repo-root bundle
-
-The repository root is also a bundle ([`../package.json`](../package.json) → [`../cordis.patch.yml`](../cordis.patch.yml)), mounting the Omni Reader row **and** the 15 Cue data domains in one `insert` list. A registry that installs the repository itself — [skillhub.cn](https://skillhub.cn/plugins), for example — validates exactly this root manifest before offering a one-command install:
-
-```sh
-dsh plugin --profile web add github:sensedeal/cue-skills#<commit>
-```
-
-The SSRF/consent guard is intentionally excluded from it, and the per-capability bundles above remain available for narrower installs.
-
-## Install & use
-
-```sh
-# install into a profile (auto-joins the bundle stack; requires the package to be
-# resolvable — registered, git, or a local path)
-dsh plugin --profile web add @cueai/dsh-omni-reader
-
-# or apply the patch one-off without a package
-dsh web --patch ./dsh/cue-omni-reader/cordis.patch.yml
-```
-
-After a restart the model sees `mcp__omni__*`; see each bundle's `README.md` for
-prerequisites (`CUE_API_KEY`, `OMNI_ALLOWED_ROOTS`) and security notes.
+[Legacy setup guide](usage.md)
 
 ## Adding a bundle
 
