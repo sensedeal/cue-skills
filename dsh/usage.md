@@ -1,5 +1,7 @@
 # Using the Cue DSH bundles — usage & FAQ
 
+> These instructions cover legacy standalone bundles. For new profiles, use the [unified setup guide](README.md).
+
 **[English](usage.md)** · [中文](usage.zh-CN.md)
 
 Three publishable bundles bring Cue to a DeepSeek Harness profile — Omni Reader
@@ -7,9 +9,9 @@ Three publishable bundles bring Cue to a DeepSeek Harness profile — Omni Reade
 
 | Package | Purpose | Install |
 |---|---|---|
-| [`@cueai/dsh-omni-reader`](../cue-omni-reader) | Wire the audited Omni Reader MCP server → tools `mcp__omni__*` | always |
-| [`@cueai/dsh-omni-reader-guard`](../cue-omni-reader-guard) | Optional `tools/pre-execute` guard (SSRF / allow-list / consent) | optional, after the above |
-| [`@cueai/dsh-cue-data-mcp`](../cue-data-mcp) | Exposes Cue's public data MCP services → tools `mcp__cue_<domain>__*` (15 domains / ~104 tools) | optional |
+| [`@cueai/dsh-omni-reader`](./cue-omni-reader) | Wire the audited Omni Reader MCP server → tools `mcp__omni__*` | always |
+| [`@cueai/dsh-omni-reader-guard`](./cue-omni-reader-guard) | Optional `tools/pre-execute` guard (SSRF / allow-list / consent) | optional, after the above |
+| [`@cueai/dsh-cue-data-mcp`](./cue-data-mcp) | Exposes Cue's public data MCP services → tools `mcp__cue_<domain>__*` (15 domains / ~104 tools) | optional |
 
 ## Install
 

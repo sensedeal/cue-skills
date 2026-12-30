@@ -1,8 +1,8 @@
 {
   "name": "@cueai/dsh-cue-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "DSH bundle entry for sensedeal/cue-skills: wires the audited Cue Omni Reader MCP server (mcp__omni__*) and Cue's public data MCP services (mcp__cue_*) into any DeepSeek Harness profile.",
+  "description": "Connect DeepSeek Harness to unified Cue MCP. Use Cue CLI for local files.",
   "license": "MIT",
   "type": "module",
   "dsh": {
@@ -22,8 +22,7 @@
     "mcp",
     "cue",
     "cue-skills",
-    "omni-reader",
-    "cue-data-mcp",
-    "dsh-plugin"
+    "dsh-plugin",
+    "cue-mcp"
   ]
 }

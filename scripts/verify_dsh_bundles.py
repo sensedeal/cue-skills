@@ -118,17 +118,27 @@ def validate_bundle(bundle: Path, label: str | None = None) -> list[str]:
 
 
 def validate_repo_bundle() -> list[str]:
-    """Validate the repository-root bundle — the entry registries install from.
-
-    A registry that installs a repo as a DSH bundle (e.g. skillhub.cn) accepts a
-    repository only when its ROOT ``package.json`` declares ``dsh.bundle.patch``:
-    a monorepo whose bundles live solely under ``dsh/<name>/`` is reported as
-    "仓库没有有效的 package.json dsh.bundle.patch 清单". The root manifest must
-    therefore stay in sync with the bundles it mounts.
-    """
-    if not (REPO / "package.json").exists():
-        return []
-    return validate_bundle(REPO, label="<repo root>")
+    """Fresh profile installs must expose one unified Cue connection."""
+    if not (REPO / "package.json").is_file():
+        return ["root bundle requires package.json"]
+    errors = validate_bundle(REPO, label="<repo root>")
+    if errors or not HAVE_YAML:
+        return errors
+    pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
+    path = REPO / pkg["dsh"]["bundle"]["patch"]
+    rows = list(iter_insert_rows(parse_patch(path.read_text(encoding="utf-8"))))
+    if len(rows) != 1:
+        return ["root bundle must install exactly one server"]
+    row = rows[0]
+    config = row["config"]
+    if (row["name"] != "@deepseek-ai/dsh-mcp-client"
+            or config.get("serverName") != "cue"
+            or config.get("transport") != "streamable-http"
+            or config.get("url") != "https://mcp.cuecue.cn/api/cue/mcp"
+            or "process.env.CUE_API_KEY" not in config.get("headers", {}).get("Authorization", "")
+            or "command" in config):
+        errors.append("root bundle must use unified Cue MCP with the host API key")
+    return errors
 
 
 def validate_docs(bundles: list[Path]) -> list[str]:

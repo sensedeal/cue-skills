@@ -42,7 +42,7 @@ Use `cue reader "<path>"` for local files. Never pass a local path to a remote U
 | [**cue-omni-reader**](cue-omni-reader/) | Standalone official MCP connector and operation recovery, no custom parser | v0.5.8 |
 | [**cue-data-mcp**](cue-data-mcp/) | Migrate existing split connections to quick search | v0.4.0 |
 
-Choose [scene skills](playbook/) as needed. For ready-made scene workflows on top of Cue (A-share disclosure analysis, annual reports, company profiles, due-diligence checklists and more), see [huhoo/cue-awesome](https://github.com/huhoo/cue-awesome). Compatibility guides remain for existing [DSH bundles](dsh/) and the [WorkBuddy 1.1 connector](cli/). Resume existing work on the original connection to avoid duplicate charges.
+Choose [scene skills](playbook/) as needed. For ready-made scene workflows on top of Cue (A-share disclosure analysis, annual reports, company profiles, due-diligence checklists and more), see [huhoo/cue-awesome](https://github.com/huhoo/cue-awesome). The [DSH bundle](dsh/) uses unified Cue MCP by default. The [WorkBuddy 1.1 connector](cli/) guide covers existing installations. Resume existing work on the original connection to avoid duplicate charges.
 
 ## Contributing
 
